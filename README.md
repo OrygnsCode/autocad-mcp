@@ -2,10 +2,11 @@
 
 # autocad-mcp
 
-**An MCP server that lets AI agents work in AutoCAD Plant 3D the way an engineer does.**
+**An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
 ![Version](https://img.shields.io/badge/version-0.1.0%20Preview-0b7285)
-![AutoCAD Plant 3D 2027](https://img.shields.io/badge/AutoCAD%20Plant%203D-2027-c92a2a)
+![AutoCAD](https://img.shields.io/badge/AutoCAD-2027-c92a2a)
+![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
 ![MCP](https://img.shields.io/badge/MCP-server-5f3dc4)
 ![Free to use](https://img.shields.io/badge/licence-free%20to%20use-2b8a3e)
@@ -16,7 +17,11 @@
 
 ---
 
-autocad-mcp reads and changes a real Plant 3D project through Plant's own API, from inside AutoCAD.
+autocad-mcp runs inside AutoCAD and works through each toolset's own API, so an agent reaches the engineering data a
+toolset keeps, not just the geometry on screen.
+
+**AutoCAD Plant 3D 2027 is the first toolset it supports, and it goes deep.** More of AutoCAD's toolsets, such as
+Electrical and Mechanical, are planned.
 
 It is not a remote control for drawing lines. In Plant 3D a valve on a P&ID is a row in the project database, the line it
 sits on is another row, and the connection between them is a third. autocad-mcp works at that level: equipment, valves,
@@ -27,7 +32,7 @@ of them.
 > **This is a preview.** 87 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 10
 > are partly covered ([see which](docs/COVERAGE.md)). It is early, and your feedback decides what gets finished next.
 
-## What an agent can do with it
+## What an agent can do with it in Plant 3D
 
 - **P&ID**: place and tag equipment, valves and instruments; draw lines and connect them; manage line groups and off-page
   connectors; label objects; run Plant's validation and work through what it finds.
@@ -50,8 +55,9 @@ of them.
 ```mermaid
 flowchart LR
     client["Your AI client"] -- "stdio" --> server["autocad-mcp server"]
-    server -- "local named pipe" --> plugin["Plugin inside<br/>AutoCAD Plant 3D 2027"]
-    plugin --> project[("Your Plant 3D project<br/>drawings and database")]
+    server -- "local named pipe" --> plugin["Plugin inside AutoCAD"]
+    plugin --> toolset["Toolset module<br/>(Plant 3D today)"]
+    toolset --> project[("Your project<br/>drawings and database")]
 ```
 
 Your MCP client talks to a small server on your machine. The server talks to a plugin running inside AutoCAD over a local
@@ -59,7 +65,8 @@ named pipe protected by a per-session token. There is no language model inside a
 no network connections of its own.
 
 Running inside AutoCAD is what makes the engineering data reachable. From outside, through COM or AutoLISP, a P&ID is just
-blocks and polylines. The trade-off is that AutoCAD Plant 3D has to be running on the same machine.
+blocks and polylines. The trade-off is that AutoCAD has to be running on the same machine. Each toolset is a module of its
+own inside the plugin, which is how new toolsets get added.
 
 ## Requirements
 
