@@ -10,7 +10,9 @@ First public release, as a preview.
 
 ### Added
 
-- The MCP server and the AutoCAD Plant 3D 2027 plugin, installed together by `install.cmd`.
+- The MCP server and the AutoCAD Plant 3D 2027 plugin, installed together by `install.cmd`. It asks for administrator
+  rights for the plugin step only, and offers to add the server to Claude Desktop, Claude Code, Cursor, Windsurf and
+  VS Code, keeping everything else in their settings.
 - 41 tools covering P&ID, 3D piping, equipment, structural steel, isometrics, orthographics and project data. 18 are on by
   default and the rest come in groups. [TOOLS.md](docs/TOOLS.md) describes each one, and [COVERAGE.md](docs/COVERAGE.md)
   maps every Plant 3D menu command to the tools that do its job: 87 covered, 10 partly covered.
@@ -24,8 +26,7 @@ First public release, as a preview.
 - Plant's isometric server sometimes crashes during a run, most often while drawing reference dimensions. That is a fault
   in Plant 3D. `p3d_isometric` ends such a run right away and reports it. Produce the line again, and restart AutoCAD
   before producing more.
-- `install.cmd` registers the server only in `%USERPROFILE%\.mcp.json`. For a client that keeps its configuration
-  elsewhere, run `install.cmd -NoRegister` and add the entry it prints.
+- Other MCP clients need the server entry added by hand; the README shows it.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 

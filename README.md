@@ -80,24 +80,48 @@ The server is self-contained, so you don't need .NET installed.
 ## Install
 
 1. Download `autocad-mcp-0.1.0-win-x64.zip` from [Releases](../../releases) and extract it.
-2. Run `install.cmd`. It installs the plugin into AutoCAD's trusted plugin folder, installs the server, and registers it as
-   `autocad` in `%USERPROFILE%\.mcp.json`.
-3. Start AutoCAD Plant 3D, then ask your client to call `acad_session`. It tells you whether the plugin is attached.
+2. Close AutoCAD, then double-click `install.cmd`. Windows asks once for administrator rights, for the plugin step only.
+   The installer puts the plugin into AutoCAD's trusted plugin folder, installs the server, and offers to add it to each
+   AI client it finds.
+3. Restart your AI client, start AutoCAD Plant 3D, and ask the client to call `acad_session`. It tells you whether the
+   plugin is attached.
 
-`install.cmd` asks for administrator rights because the plugin goes into `%PROGRAMFILES%\Autodesk\ApplicationPlugins`, the
-one plugin folder AutoCAD trusts without a digital signature. `install.cmd -PerUser` installs into your profile instead and
-needs no admin rights, but AutoCAD will then ask about the plugin at every start until you choose **Always Load**.
+The plugin goes into `%PROGRAMFILES%\Autodesk\ApplicationPlugins`, the one plugin folder AutoCAD trusts without a digital
+signature, so that step needs administrator rights. The server and your client settings stay in your own profile.
+`install.cmd -PerUser` installs the plugin into your profile instead and needs no admin rights, but AutoCAD will then ask
+about the plugin at every start until you choose **Always Load**.
 
 The release isn't code-signed yet, so Windows may warn you about the download. Each release lists its SHA-256 checksum, and
 the zip includes `SHA256SUMS.txt` for every file inside it.
 
-To remove it, run `install.cmd -Uninstall`.
+| Run | What it does |
+|---|---|
+| `install.cmd -Verify` | Checks an install: the plugin, the server, the connection between them (start AutoCAD first), and which AI clients list it. |
+| `install.cmd -Register` | Adds the server to the AI clients found now. Use it after installing a new client. |
+| `install.cmd -NoRegister` | Installs without touching any client's settings, and prints the entry to add yourself. |
+| `install.cmd -Yes` | Adds the server to every client found without asking. |
+| `install.cmd -Uninstall` | Removes the plugin, and this install's entry from each AI client. |
 
 ## Connect your AI client
 
-`install.cmd` writes this entry to `%USERPROFILE%\.mcp.json`. If your client keeps its MCP servers somewhere else (Claude
-Desktop uses `%APPDATA%\Claude\claude_desktop_config.json`), add the same entry there, or run `install.cmd -NoRegister` and
-it prints the entry for you:
+`install.cmd` looks for these clients and asks before adding the server to each one:
+
+| Client | Where the entry goes |
+|---|---|
+| Claude Desktop | its `claude_desktop_config.json`, in the folder the app reads. Current Windows versions keep it somewhere other than `%APPDATA%\Claude`, and the installer finds the right one. |
+| Claude Code | added through `claude mcp add-json`, for all your projects |
+| Cursor | `%USERPROFILE%\.cursor\mcp.json` |
+| Windsurf | `%USERPROFILE%\.codeium\windsurf\mcp_config.json` |
+| VS Code | your user `mcp.json` (the default profile) |
+
+Everything else in those files is kept: your other servers, and anything you've added to the `autocad` entry, such as an
+`env` block. The installer saves a copy of each file before changing it. It won't rewrite a file that has comments in it;
+it prints the entry for you to add instead.
+
+Restart the client afterwards. Claude Desktop keeps running in the system tray when its window is closed, so quit it from
+there. If Claude Desktop has never been started, start it once, then run `install.cmd -Register`.
+
+For any other MCP client, add this entry to its configuration:
 
 ```json
 {
@@ -110,7 +134,11 @@ it prints the entry for you:
 }
 ```
 
-Restart the client after adding it.
+Or add it to Claude Code yourself, from Command Prompt:
+
+```
+claude mcp add --scope user autocad -- cmd.exe /c "%USERPROFILE%\.mcp-servers\autocad-mcp\run.cmd"
+```
 
 ## Safety
 
@@ -129,7 +157,8 @@ Two switches change how writes work. They can be used together:
 | `--read-only` or `AUTOCAD_MCP_READ_ONLY=1` | Every write is refused, and the 14 tools that only write are not offered. Reading works as normal. |
 | `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write waits for a person to approve it. The agent is shown exactly what the write would do, and an approval covers that one call only. |
 
-To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry.
+To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry. Running
+`install.cmd` again keeps that block.
 
 ## Tools
 
