@@ -1,0 +1,33 @@
+name: Bug report
+description: Something went wrong, or a tool did something you didn't expect.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked the agent to do, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: call
+    attributes:
+      label: The tool call and its result
+      description: If your client shows them, paste the call (tool name and arguments) and the JSON it returned.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: The autocad-mcp version (acad_session reports it) and your AutoCAD Plant 3D version.
+      placeholder: autocad-mcp 0.1.0, AutoCAD Plant 3D 2027
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >-
+        The end of %LOCALAPPDATA%\autocad-mcp\plugin.log and loader.log from around the time it happened. They can contain
+        project and drawing names, so look them over before pasting.
+      render: text

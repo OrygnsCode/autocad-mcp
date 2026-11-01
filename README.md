@@ -1,0 +1,177 @@
+<div align="center">
+
+# autocad-mcp
+
+**An MCP server that lets AI agents work in AutoCAD Plant 3D the way an engineer does.**
+
+![Version](https://img.shields.io/badge/version-0.1.0%20Preview-0b7285)
+![AutoCAD Plant 3D 2027](https://img.shields.io/badge/AutoCAD%20Plant%203D-2027-c92a2a)
+![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
+![MCP](https://img.shields.io/badge/MCP-server-5f3dc4)
+![Free to use](https://img.shields.io/badge/licence-free%20to%20use-2b8a3e)
+
+[Install](#install) | [Connect your client](#connect-your-ai-client) | [What's covered](docs/COVERAGE.md) | [Tool reference](docs/TOOLS.md) | [Changelog](CHANGELOG.md)
+
+</div>
+
+---
+
+autocad-mcp reads and changes a real Plant 3D project through Plant's own API, from inside AutoCAD.
+
+It is not a remote control for drawing lines. In Plant 3D a valve on a P&ID is a row in the project database, the line it
+sits on is another row, and the connection between them is a third. autocad-mcp works at that level: equipment, valves,
+instruments, line numbers, tags, specs and connectivity, in the P&ID and in the 3D model, and the deliverables that come out
+of them.
+
+> [!NOTE]
+> **This is a preview.** 87 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 10
+> are partly covered ([see which](docs/COVERAGE.md)). It is early, and your feedback decides what gets finished next.
+
+## What an agent can do with it
+
+- **P&ID**: place and tag equipment, valves and instruments; draw lines and connect them; manage line groups and off-page
+  connectors; label objects; run Plant's validation and work through what it finds.
+- **3D piping**: place pipe, fittings and valves from the project's specs; route pipe from a nozzle or an open pipe end,
+  level or sloped, with the joints, flanges and welds the spec calls for; split, merge and substitute parts; add, change
+  and remove nozzles; place and convert pipe supports.
+- **Equipment and steel**: place parametric equipment, import Inventor equipment packages, turn plain solids into
+  equipment; place members, plates, grating, stairs, ladders and railings, and cut, trim, mitre and extend them.
+- **Isometrics**: produce registered isometrics and their bills of materials by line number, quick isos and DWF sets, and
+  set up what goes on the sheet: messages, reference dimensions, title block, tables, themes.
+- **Orthographics**: create, edit and regenerate views, annotate them, place bills of materials, and trace a graphic back
+  to the 3D object it shows.
+- **Project data**: create projects, open drawings, read and change project settings, run reports, export and import
+  through the Data Manager, compare projects.
+- **Undo that tells you whether it worked**: `p3d_undo` with `verify` checks the drawing and the project data afterwards
+  and reports what actually came back, not just that the command ran.
+
+## How it works
+
+```mermaid
+flowchart LR
+    client["Your AI client"] -- "stdio" --> server["autocad-mcp server"]
+    server -- "local named pipe" --> plugin["Plugin inside<br/>AutoCAD Plant 3D 2027"]
+    plugin --> project[("Your Plant 3D project<br/>drawings and database")]
+```
+
+Your MCP client talks to a small server on your machine. The server talks to a plugin running inside AutoCAD over a local
+named pipe protected by a per-session token. There is no language model inside autocad-mcp and no cloud service, and it makes
+no network connections of its own.
+
+Running inside AutoCAD is what makes the engineering data reachable. From outside, through COM or AutoLISP, a P&ID is just
+blocks and polylines. The trade-off is that AutoCAD Plant 3D has to be running on the same machine.
+
+## Requirements
+
+- Windows 11
+- AutoCAD Plant 3D 2027, signed in
+- An MCP client, such as Claude Desktop or Claude Code
+
+The server is self-contained, so you don't need .NET installed.
+
+## Install
+
+1. Download `autocad-mcp-0.1.0-win-x64.zip` from [Releases](../../releases) and extract it.
+2. Run `install.cmd`. It installs the plugin into AutoCAD's trusted plugin folder, installs the server, and registers it as
+   `autocad` in `%USERPROFILE%\.mcp.json`.
+3. Start AutoCAD Plant 3D, then ask your client to call `acad_session`. It tells you whether the plugin is attached.
+
+`install.cmd` asks for administrator rights because the plugin goes into `%PROGRAMFILES%\Autodesk\ApplicationPlugins`, the
+one plugin folder AutoCAD trusts without a digital signature. `install.cmd -PerUser` installs into your profile instead and
+needs no admin rights, but AutoCAD will then ask about the plugin at every start until you choose **Always Load**.
+
+The release isn't code-signed yet, so Windows may warn you about the download. Each release lists its SHA-256 checksum, and
+the zip includes `SHA256SUMS.txt` for every file inside it.
+
+To remove it, run `install.cmd -Uninstall`.
+
+## Connect your AI client
+
+`install.cmd` writes this entry to `%USERPROFILE%\.mcp.json`. If your client keeps its MCP servers somewhere else (Claude
+Desktop uses `%APPDATA%\Claude\claude_desktop_config.json`), add the same entry there, or run `install.cmd -NoRegister` and
+it prints the entry for you:
+
+```json
+{
+  "mcpServers": {
+    "autocad": {
+      "command": "cmd.exe",
+      "args": ["/c", "C:\\Users\\<you>\\.mcp-servers\\autocad-mcp\\run.cmd"]
+    }
+  }
+}
+```
+
+Restart the client after adding it.
+
+## Safety
+
+> [!WARNING]
+> **Writes are on by default, and this changes real project data.** Work on a copy of any project that matters, the same
+> way you would trial any automation before running it on production drawings.
+
+The server tells the agent to name the project and say so before its first change in a session. Autodesk's shipped sample
+projects are never written to.
+
+Two switches change how writes work. They can be used together:
+
+| Start the server with | What happens |
+|---|---|
+| `--read-only` or `AUTOCAD_MCP_READ_ONLY=1` | Every write is refused, and the 14 tools that only write are not offered. Reading works as normal. |
+| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write waits for a person to approve it. The agent is shown exactly what the write would do, and an approval covers that one call only. |
+
+To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry.
+
+## Tools
+
+18 tools are on by default: enough to open a project, read it, and build and connect a model. The rest come in groups,
+because MCP clients share one tool budget across every server you connect.
+
+```
+autocad-mcp --tool-group iso --tool-group pipe     # or AUTOCAD_MCP_TOOL_GROUPS=iso,pipe
+autocad-mcp --tool-group all                       # all 40
+```
+
+| Group | Adds |
+|---|---|
+| `base` | plain AutoCAD drafting and inspection |
+| `iso` | isometrics and orthographics |
+| `pipe` | editing pipe already placed, and nozzles |
+| `reports` | reports, specs and centre of gravity |
+| `steel` | structural steel |
+| `events` | what changed in a drawing while the agent wasn't looking |
+
+A tool that isn't on is still described to the agent, so it can tell you which group to turn on. Every tool, action and
+parameter is in the [tool reference](docs/TOOLS.md).
+
+## Limitations
+
+- **Plant 3D 2027 on Windows only.** Other AutoCAD versions and toolsets are not supported yet.
+- **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
+  `acad_session` lists them and lets you pick.
+- **Some options aren't offered yet.** Where a part of a command isn't covered, the tool does the rest of the job and says
+  what it left out. [COVERAGE.md](docs/COVERAGE.md) lists them command by command. In routing, for example, pipe bends
+  drawn point by point, branch fittings picked from the spec's branch table, cutback elbows and size changes along a run
+  are still to come.
+- **Plant's isometric server sometimes crashes**, most often while it draws reference dimensions. That is a fault in Plant
+  3D itself. Plant never finishes that run; `p3d_isometric` ends it right away, says it ended abnormally, and tells you to
+  produce the line again, which works. Restart AutoCAD before producing more isometrics after a crash.
+
+## Feedback and bug reports
+
+This is a preview, so reports genuinely help. [Open an issue](../../issues/new/choose) with:
+
+- what you asked the agent to do, and what happened instead
+- the tool call and its result, if your client shows them
+- your AutoCAD Plant 3D version
+- the logs, `%LOCALAPPDATA%\autocad-mcp\plugin.log` and `loader.log` (they can contain project and drawing names, so look
+  them over first)
+
+For a security problem, please don't open a public issue. See [SECURITY.md](SECURITY.md).
+
+## Licence
+
+Free to use, for personal or commercial work, under the [licence](LICENSE.md). The source code is not published.
+
+AutoCAD and AutoCAD Plant 3D are registered trademarks of Autodesk, Inc. autocad-mcp is an independent product of
+[Orygn LLC](https://orygn.tech) and is not affiliated with, endorsed by or supported by Autodesk.

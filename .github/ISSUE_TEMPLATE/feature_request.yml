@@ -1,0 +1,17 @@
+name: Feature request
+description: A Plant 3D command or option you need that isn't covered yet.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Plant 3D command
+      description: The command or dialog it's in, if you know it. COVERAGE.md lists every command and what isn't offered yet.
+      placeholder: PLANTPIPEADD, Project Setup > Isometric DWG Settings
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need it to do
+      description: What you'd do by hand in Plant 3D, and what you'd want the agent to do instead.
+    validations:
+      required: true

@@ -1,0 +1,32 @@
+# Changelog
+
+Notable changes to autocad-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org/). While the version starts with 0, a minor release can change how a tool
+behaves.
+
+## [0.1.0] - 2026-10-31
+
+First public release, as a preview.
+
+### Added
+
+- The MCP server and the AutoCAD Plant 3D 2027 plugin, installed together by `install.cmd`.
+- 41 tools covering P&ID, 3D piping, equipment, structural steel, isometrics, orthographics and project data. 18 are on by
+  default and the rest come in groups. [TOOLS.md](docs/TOOLS.md) describes each one, and [COVERAGE.md](docs/COVERAGE.md)
+  maps every Plant 3D menu command to the tools that do its job: 87 covered, 10 partly covered.
+- `--read-only` and `--require-approval`, which refuse every write, or every write a person hasn't approved.
+- `p3d_undo` and `acad_undo` with `verify`, which check the drawing and the project data after the undo and report whether
+  the change actually came back.
+
+### Known limitations
+
+- Some command options aren't offered yet. COVERAGE.md names each one, command by command.
+- Plant's isometric server sometimes crashes during a run, most often while drawing reference dimensions. That is a fault
+  in Plant 3D. `p3d_isometric` ends such a run right away and reports it. Produce the line again, and restart AutoCAD
+  before producing more.
+- `install.cmd` registers the server only in `%USERPROFILE%\.mcp.json`. For a client that keeps its configuration
+  elsewhere, run `install.cmd -NoRegister` and add the entry it prints.
+- The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
+  at every AutoCAD start until you choose "Always Load".
+
+[0.1.0]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.0
