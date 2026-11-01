@@ -31,13 +31,16 @@ rights. This agreement grants no rights to Orygn's names, logos or trademarks.
 
 ## 4. Your data and your projects
 
-The Software runs on your computer and sends nothing to Orygn. It reads and changes the AutoCAD Plant 3D projects you point
-it at, at the direction of the AI client you connect to it. You are responsible for your projects and for keeping copies of
-them. Use the read-only and approval settings described in the documentation where a change must not happen unreviewed.
+The Software runs on your computer and sends nothing to Orygn. It reads and changes the AutoCAD projects you point it at, at
+the direction of the AI client you connect to it. You choose that client and the AI model behind it; Orygn does not control
+what they decide to do, and how carefully they work depends on them. You are responsible for your projects, for keeping
+copies of them, and for reviewing what the Software changes. Use the read-only and approval settings described in the
+documentation where a change must not happen unreviewed.
 
 ## 5. Third-party software
 
-The Software requires AutoCAD Plant 3D, which you must license from Autodesk, Inc. separately. Nothing in this agreement
+The Software requires AutoCAD and the AutoCAD toolset it works with (in this release, AutoCAD Plant 3D), which you must
+license from Autodesk, Inc. separately. Nothing in this agreement
 grants any right to Autodesk software. AutoCAD and AutoCAD Plant 3D are registered trademarks of Autodesk, Inc.; the Software
 is not affiliated with, endorsed by or supported by Autodesk.
 
@@ -46,7 +49,9 @@ is not affiliated with, endorsed by or supported by Autodesk.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING THE WARRANTIES OF
 MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. ORYGN DOES NOT WARRANT THAT THE SOFTWARE WILL BE
 FREE OF ERRORS, THAT IT WILL NOT CHANGE OR DAMAGE PROJECT DATA, OR THAT ITS RESULTS ARE CORRECT FOR ANY ENGINEERING PURPOSE.
-ENGINEERING WORK PRODUCED WITH THE SOFTWARE MUST BE CHECKED BY A QUALIFIED PERSON.
+ENGINEERING WORK PRODUCED WITH THE SOFTWARE MUST BE CHECKED BY A QUALIFIED PERSON. THE SOFTWARE IS NOT DESIGNED OR INTENDED
+FOR USE WHERE AN ERROR IN IT, OR IN THE AI CLIENT DIRECTING IT, COULD LEAD TO DEATH, PERSONAL INJURY OR SERIOUS PROPERTY OR
+ENVIRONMENTAL DAMAGE, UNLESS EVERY RESULT IS REVIEWED BY A QUALIFIED PERSON BEFORE IT IS RELIED ON.
 
 ## 7. Limitation of liability
 
@@ -62,6 +67,7 @@ Sections 3, 6, 7 and 9 continue after it ends.
 
 ## 9. General
 
-Orygn may publish new versions of this agreement; a new version applies to versions of the Software released with it. This
-agreement is governed by the laws of the State in which Orygn LLC is organized, United States, without regard to its
-conflict-of-laws rules. If any part of it cannot be enforced, the rest stays in effect.
+Orygn may publish new versions of this agreement, and may release later versions of the Software under different terms,
+including paid terms; a new version of this agreement applies to versions of the Software released with it. This agreement
+is governed by the laws of the State of Texas, United States, without regard to its conflict-of-laws rules. If any part of
+it cannot be enforced, the rest stays in effect.

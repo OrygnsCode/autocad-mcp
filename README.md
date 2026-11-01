@@ -118,7 +118,8 @@ Restart the client after adding it.
 > way you would trial any automation before running it on production drawings.
 
 The server tells the agent to name the project and say so before its first change in a session. Autodesk's shipped sample
-projects are never written to.
+projects are never written to. The AI model you connect decides what to do, so check what it changes before relying on it,
+as you would anyone's work.
 
 Two switches change how writes work. They can be used together:
 
