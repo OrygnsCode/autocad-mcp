@@ -71,7 +71,8 @@ own inside the plugin, which is how new toolsets get added.
 ## Requirements
 
 - Windows 11
-- AutoCAD Plant 3D 2027, signed in
+- AutoCAD Plant 3D 2027, signed in. The installer checks which AutoCAD you have and stops before installing anything if it
+  isn't 2027.
 - An MCP client, such as Claude Desktop or Claude Code
 
 The server is self-contained, so you don't need .NET installed.
@@ -154,7 +155,10 @@ parameter is in the [tool reference](docs/TOOLS.md).
 
 ## Limitations
 
-- **Plant 3D 2027 on Windows only.** Other AutoCAD versions and toolsets are not supported yet.
+- **AutoCAD Plant 3D 2027 on Windows only.** Earlier releases can't run it: AutoCAD 2025 and older use an older .NET than
+  the plugin is built on, and Plant 3D 2026 crashed in its own project code in testing, so it's left out on purpose. If a
+  project ties you to an earlier version, [open an issue](../../issues/new/choose) and say which one; that tells us where to
+  look next.
 - **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
   `acad_session` lists them and lets you pick.
 - **Some options aren't offered yet.** Where a part of a command isn't covered, the tool does the rest of the job and says
