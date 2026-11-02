@@ -79,13 +79,18 @@ The server is self-contained, so you don't need .NET installed.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.0-win-x64.zip` from [Releases](../../releases) and extract it.
+1. Download `autocad-mcp-0.1.0-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+   open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
    release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
    which runs the plugin step. The installer puts the plugin into AutoCAD's trusted plugin folder, installs the server,
    and offers to add it to each AI client it finds.
-3. Restart your AI client, start AutoCAD Plant 3D, and ask the client to call `acad_session`. It tells you whether the
-   plugin is attached.
+3. Start AutoCAD Plant 3D, then double-click `verify.cmd` in the same folder. It checks that AutoCAD loaded the plugin
+   and that the server can reach it.
+4. Restart your AI client and ask it to call `acad_session`.
+
+To remove everything, close AutoCAD and double-click `uninstall.cmd`: the plugin, the server, and this install's entry
+in each AI client.
 
 The plugin goes into `%PROGRAMFILES%\Autodesk\ApplicationPlugins`, the one plugin folder AutoCAD trusts without a digital
 signature, so that step needs administrator rights. The server and your client settings stay in your own profile.
@@ -95,13 +100,16 @@ about the plugin at every start until you choose **Always Load**.
 Without a signature, your browser may also warn about the download. Each release lists its SHA-256 checksum, and the zip
 includes `SHA256SUMS.txt` for every file inside it.
 
+From a terminal in that folder (right-click inside it and choose **Open in Terminal**), `install.cmd` also takes these:
+
 | Run | What it does |
 |---|---|
-| `install.cmd -Verify` | Checks an install: the plugin, the server, the connection between them (start AutoCAD first), and which AI clients list it. |
-| `install.cmd -Register` | Adds the server to the AI clients found now. Use it after installing a new client. |
-| `install.cmd -NoRegister` | Installs without touching any client's settings, and prints the entry to add yourself. |
-| `install.cmd -Yes` | Adds the server to every client found without asking. |
-| `install.cmd -Uninstall` | Removes the plugin, and this install's entry from each AI client. |
+| `.\install.cmd -Register` | Only adds the server to the AI clients found now, with no administrator prompt. Use it after installing a new client. |
+| `.\install.cmd -NoRegister` | Installs without touching any client's settings, and prints the entry to add yourself. |
+| `.\install.cmd -Yes` | Adds the server to every client found without asking. |
+| `.\install.cmd -PerUser` | Installs the plugin for you only, with no administrator prompt (see above). |
+| `.\install.cmd -Verify` | The same check as `verify.cmd`. |
+| `.\install.cmd -Uninstall` | The same as `uninstall.cmd`. |
 
 ## Connect your AI client
 
@@ -120,7 +128,8 @@ Everything else in those files is kept: your other servers, and anything you've 
 it prints the entry for you to add instead.
 
 Restart the client afterwards. Claude Desktop keeps running in the system tray when its window is closed, so quit it from
-there. If Claude Desktop has never been started, start it once, then run `install.cmd -Register`.
+there. If Claude Desktop has never been opened, open it once, quit it, then run `install.cmd` again. A client already set
+up isn't asked about again.
 
 For any other MCP client, add this entry to its configuration:
 

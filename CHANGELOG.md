@@ -10,9 +10,10 @@ First public release, as a preview.
 
 ### Added
 
-- The MCP server and the AutoCAD Plant 3D 2027 plugin, installed together by `install.cmd`. It asks for administrator
-  rights for the plugin step only, and offers to add the server to Claude Desktop, Claude Code, Cursor, Windsurf and
-  VS Code, keeping everything else in their settings.
+- The MCP server and the AutoCAD Plant 3D 2027 plugin, installed together by `install.cmd`, checked by `verify.cmd` and
+  removed by `uninstall.cmd`, all three double-clickable. The installer asks for administrator rights for the plugin
+  step only, and offers to add the server to Claude Desktop, Claude Code, Cursor, Windsurf and VS Code, keeping
+  everything else in their settings.
 - 41 tools covering P&ID, 3D piping, equipment, structural steel, isometrics, orthographics and project data. 18 are on by
   default and the rest come in groups. [TOOLS.md](docs/TOOLS.md) describes each one, and [COVERAGE.md](docs/COVERAGE.md)
   maps every Plant 3D menu command to the tools that do its job: 87 covered, 10 partly covered.
