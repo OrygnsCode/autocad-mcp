@@ -80,9 +80,10 @@ The server is self-contained, so you don't need .NET installed.
 ## Install
 
 1. Download `autocad-mcp-0.1.0-win-x64.zip` from [Releases](../../releases) and extract it.
-2. Close AutoCAD, then double-click `install.cmd`. Windows asks once for administrator rights, for the plugin step only.
-   The installer puts the plugin into AutoCAD's trusted plugin folder, installs the server, and offers to add it to each
-   AI client it finds.
+2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
+   release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
+   which runs the plugin step. The installer puts the plugin into AutoCAD's trusted plugin folder, installs the server,
+   and offers to add it to each AI client it finds.
 3. Restart your AI client, start AutoCAD Plant 3D, and ask the client to call `acad_session`. It tells you whether the
    plugin is attached.
 
@@ -91,8 +92,8 @@ signature, so that step needs administrator rights. The server and your client s
 `install.cmd -PerUser` installs the plugin into your profile instead and needs no admin rights, but AutoCAD will then ask
 about the plugin at every start until you choose **Always Load**.
 
-The release isn't code-signed yet, so Windows may warn you about the download. Each release lists its SHA-256 checksum, and
-the zip includes `SHA256SUMS.txt` for every file inside it.
+Without a signature, your browser may also warn about the download. Each release lists its SHA-256 checksum, and the zip
+includes `SHA256SUMS.txt` for every file inside it.
 
 | Run | What it does |
 |---|---|
