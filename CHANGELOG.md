@@ -15,8 +15,10 @@ First public release, as a preview.
   step only, and offers to add the server to Claude Desktop, Claude Code, Cursor, Windsurf and VS Code, keeping
   everything else in their settings.
 - 41 tools covering P&ID, 3D piping, equipment, structural steel, isometrics, orthographics and project data. 18 are on by
-  default and the rest come in groups. [TOOLS.md](docs/TOOLS.md) describes each one, and [COVERAGE.md](docs/COVERAGE.md)
-  maps every Plant 3D menu command to the tools that do its job: 87 covered, 10 partly covered.
+  default and the rest come in groups; the installer gives Claude Desktop and Claude Code all of them, since those
+  clients look tools up as they need them. [TOOLS.md](docs/TOOLS.md) describes each one, and
+  [COVERAGE.md](docs/COVERAGE.md) maps every Plant 3D menu command to the tools that do its job: 88 covered, 9 partly
+  covered.
 - `--read-only` and `--require-approval`, which refuse every write, or every write a person hasn't approved.
 - `p3d_undo` and `acad_undo` with `verify`, which check the drawing and the project data after the undo and report whether
   the change actually came back.

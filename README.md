@@ -168,12 +168,15 @@ Two switches change how writes work. They can be used together:
 | `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write waits for a person to approve it. The agent is shown exactly what the write would do, and an approval covers that one call only. |
 
 To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry. Running
-`install.cmd` again keeps that block.
+`install.cmd` again keeps both.
 
 ## Tools
 
 18 tools are on by default: enough to open a project, read it, and build and connect a model. The rest come in groups,
-because MCP clients share one tool budget across every server you connect.
+because many MCP clients put every tool's description into every message and share one tool budget across every server
+you connect. Claude Desktop and Claude Code look tools up only when they need them, so `install.cmd` sets them up with
+all 40. To choose the groups yourself, put `AUTOCAD_MCP_TOOL_GROUPS` in the entry's `env` block: the installer then
+leaves that choice alone.
 
 ```
 autocad-mcp --tool-group iso --tool-group pipe     # or AUTOCAD_MCP_TOOL_GROUPS=iso,pipe
@@ -182,10 +185,10 @@ autocad-mcp --tool-group all                       # all 40
 
 | Group | Adds |
 |---|---|
-| `base` | plain AutoCAD drafting and inspection |
+| `base` | plain AutoCAD drafting and inspection, and a round-trip connectivity check |
 | `iso` | isometrics and orthographics |
 | `pipe` | editing pipe already placed, and nozzles |
-| `reports` | reports, specs and centre of gravity |
+| `reports` | reports and centre of gravity |
 | `steel` | structural steel |
 | `events` | what changed in a drawing while the agent wasn't looking |
 
