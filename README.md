@@ -203,6 +203,9 @@ parameter is in the [tool reference](docs/TOOLS.md).
   look next.
 - **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
   `acad_session` lists them and lets you pick.
+- **AutoCAD and your AI client need the same rights.** If AutoCAD runs as administrator and the client doesn't, Windows
+  keeps the two apart and the tools can't reach AutoCAD. Start AutoCAD normally; `verify.cmd` and the tools say so when
+  this is the cause.
 - **Some options aren't offered yet.** Where a part of a command isn't covered, the tool does the rest of the job and says
   what it left out. [COVERAGE.md](docs/COVERAGE.md) lists them command by command. In routing, for example, pipe bends
   drawn point by point, branch fittings picked from the spec's branch table, cutback elbows and size changes along a run
