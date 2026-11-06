@@ -477,15 +477,15 @@ earlier undo it judges the write before (else beyondPicture). Undo can
 silently stop mid-session; it then says to reopen the drawing. It
 COMMITS the reversal when the write had been saved, or reopening would bring it back.
 VERIFYING COSTS REDO.
-With verify true it takes ONE MORE step when the first seems to have
-reversed nothing, as a 3D write can (extraUndo says so). After a Plant command tool
+When the first undo reversed nothing, verify takes more: one for an
+edit, up to six for anything made (extraUndoSteps). After a Plant command tool
 (steel cut, grid, ladder...) or an acad_ write it cannot check: it says so, no extra step.
 redo true steps forward, only right after an undo: any p3d_ call between, reads
 too, clears it (acad_ reads do not).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `steps` | integer | How many operations to reverse. Use 1 for the last one. Ignored when redo is true. |
+| `steps` | integer | How many of your changes to take back, newest first; 1 for the last one. With verify true each is undone and checked in turn, stopping at the first that does not check out. Without verify it is raw undo steps, and a placement can need two. Ignored when redo is true. |
 | `redo` | boolean | false to undo; true to redo one previously undone operation. |
 | `verify` | boolean | true to wait and report whether the undo actually reversed anything. Recommended. Ignored when redo is true. Costs the ability to redo. |
 
