@@ -111,6 +111,18 @@ From a terminal in that folder (right-click inside it and choose **Open in Termi
 | `.\install.cmd -Verify` | The same check as `verify.cmd`. |
 | `.\install.cmd -Uninstall` | The same as `uninstall.cmd`. |
 
+### With npm
+
+If you have Node.js 18 or later, the same release also installs from npm. Close AutoCAD, then in a terminal:
+
+```
+npx @orygn/autocad-mcp install
+```
+
+Then start AutoCAD Plant 3D and run `npx @orygn/autocad-mcp verify`. `npx @orygn/autocad-mcp uninstall` removes it,
+`register` adds it to AI clients installed later, and `--per-user`, `--yes` and `--no-register` work like the switches
+above.
+
 ## Connect your AI client
 
 `install.cmd` looks for these clients and asks before adding the server to each one:
