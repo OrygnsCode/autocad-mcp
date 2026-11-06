@@ -19,6 +19,8 @@ First public release, as a preview.
   clients look tools up as they need them. [TOOLS.md](docs/TOOLS.md) describes each one, and
   [COVERAGE.md](docs/COVERAGE.md) maps every Plant 3D menu command to the tools that do its job: 88 covered, 9 partly
   covered.
+- The same release on npm: `npx @orygn/autocad-mcp install` runs the installer, and MCP clients that start servers
+  through npx can run `@orygn/autocad-mcp` directly. Listed in the MCP Registry as `io.github.OrygnsCode/autocad-mcp`.
 - `--read-only` and `--require-approval`, which refuse every write, or every write a person hasn't approved.
 - `p3d_undo` and `acad_undo` with `verify`, which check the drawing and the project data after the undo and report whether
   the change actually came back.
