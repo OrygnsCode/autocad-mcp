@@ -14,9 +14,9 @@ Every parameter is required by the schema, including ones an action does not use
 | `--tool-group base`: plain AutoCAD drafting and inspection | `acad_capture`, `acad_create`, `acad_find`, `acad_get`, `acad_highlight`, `acad_modify`, `acad_ping`, `acad_plot`, `acad_structure`, `acad_undo` |
 | `--tool-group iso`: isometrics and orthographics | `p3d_iso`, `p3d_isogen`, `p3d_isometric`, `p3d_ortho` |
 | `--tool-group pipe`: editing pipe already placed, and nozzles | `p3d_nozzle`, `p3d_pipe_merge`, `p3d_pipe_split`, `p3d_substitute` |
-| `--tool-group reports`: reports, specs and centre of gravity | `p3d_cog`, `p3d_report` |
+| `--tool-group reports`: reports and centre of gravity | `p3d_cog`, `p3d_report` |
 | `--tool-group steel`: structural steel | `p3d_steel` |
-| `--tool-group events`: what changed while the agent was not looking | `p3d_events` |
+| `--tool-group events`: what changed in a drawing while the agent was not looking | `p3d_events` |
 | offered only with `--require-approval` | `p3d_approve` |
 
 ## `acad_session`
@@ -1012,7 +1012,7 @@ hardware; createdByClass counts them. p3d_undo steps 1 verify true reverses all 
 
 **Weight and centre of gravity**
 
-Group: `--tool-group reports`: reports, specs and centre of gravity. Offered in read-only mode. Can change the project.
+Group: `--tool-group reports`: reports and centre of gravity. Offered in read-only mode. Can change the project.
 
 Weight and CENTRE OF GRAVITY: Plant's Edit COG, COG Snapshot and COG Report for 3D parts.
 "get" reads rowIdsJson: each part's live COG, whether a user set it, the COG its project ROW
@@ -1046,7 +1046,7 @@ scope) into the project's Reports folder. It reads the SAVED project; save true 
 
 **Produce engineering reports**
 
-Group: `--tool-group reports`: reports, specs and centre of gravity. Offered in read-only mode. Can change the project.
+Group: `--tool-group reports`: reports and centre of gravity. Offered in read-only mode. Can change the project.
 
 Engineering deliverables from the project database, not text read off drawings.
 "run" executes one of the project's OWN templates, named in report - LineList, ValveList,
@@ -1120,7 +1120,7 @@ invisible to all three. The result carries the row id, read back from the projec
 
 **See what changed in a drawing since you last looked**
 
-Group: `--tool-group events`: what changed while the agent was not looking. Offered in read-only mode. Reads only.
+Group: `--tool-group events`: what changed in a drawing while the agent was not looking. Offered in read-only mode. Reads only.
 
 WHAT SOMEBODY ELSE DID. action "watch" takes a baseline of the open drawing and returns a
 token; action "changes" reports what happened since that token and returns a NEW one.
