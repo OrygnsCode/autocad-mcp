@@ -29,7 +29,7 @@ instruments, line numbers, tags, specs and connectivity, in the P&ID and in the 
 of them.
 
 > [!NOTE]
-> **This is a preview.** 87 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 10
+> **This is a preview.** 88 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 9
 > are partly covered ([see which](docs/COVERAGE.md)). It is early, and your feedback decides what gets finished next.
 
 ## What an agent can do with it in Plant 3D
