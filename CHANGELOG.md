@@ -4,7 +4,7 @@ Notable changes to autocad-mcp. The format follows [Keep a Changelog](https://ke
 follow [Semantic Versioning](https://semver.org/). While the version starts with 0, a minor release can change how a tool
 behaves.
 
-## [0.1.0] - 2026-10-31
+## [0.1.0] - 2026-11-06
 
 First public release, as a preview.
 
@@ -29,6 +29,8 @@ First public release, as a preview.
 - Plant's isometric server sometimes crashes during a run, most often while drawing reference dimensions. That is a fault
   in Plant 3D. `p3d_isometric` ends such a run right away and reports it. Produce the line again, and restart AutoCAD
   before producing more.
+- AutoCAD and the AI client have to run with the same rights. If AutoCAD runs as administrator and the client doesn't,
+  the tools can't reach it; `verify.cmd` and the tools say when that is the cause.
 - Other MCP clients need the server entry added by hand; the README shows it.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
