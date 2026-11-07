@@ -123,6 +123,7 @@ tags taken. "class_tree" every class. "relationship_types" types and roles.
 | `action` | one of `styles`, `styles_for_class`, `tag_registries`, `properties`, `picklists`, `class_tree`, `registered_tags`, `relationship_types`, `parts`, `shapes`, `annotation_styles`, `placeable`, `steel_assembly_settings`, `joints` | placeable = which classes have a symbol style, so can be placed; properties = a class's properties and allowed values; picklists; class_tree; styles; styles_for_class; tag_registries.; steel_assembly_settings = the ladder, railing, stair and footing settings Plant builds those from, and the member section and material Plant's own member command uses (className ladder, railing, stair, footing or member, or "" for all five; p3d_steel set_assembly_settings changes them) |
 | `className` | string | Class name for properties/styles_for_class/class_tree, or a picklist name for picklists; registered_tags: a tag PREFIX such as "HA-" to list that series and its highest number. Pass "" otherwise. |
 | `endConditions` | string | joints only: OPTIONAL pair of END CONDITIONS to ask Plant which joint applies, e.g. "FL,FL" for flange to flange or "BV,BV" for bevelled. Leave "" to list every joint. The codes are end conditions, not joint names - BV is bevelled and PL is plain; "BW" is a joint and matches nothing. Pass "" for every other action. |
+| `part` | string | picklists, properties, class_tree, placeable, registered_tags, relationship_types and tag_registries: the project PART to read, "PnId" (P&ID) or "Piping" (3D); "" = the open drawing's part. They need no drawing open: name the part then, or to read the other part without switching drawings. Pass "" otherwise. |
 
 ## `p3d_connect`
 
@@ -437,6 +438,7 @@ action "check" says whether a tag is already used; rowId 0 checks before the obj
 | `x` | number | set with label: where the label goes on the drawing; x and y both 0 for where Plant's dialog starts it (the object's centre, on a line segment the point of it nearest that centre). A style that draws a leader needs a point away from the object. Pass 0 otherwise. |
 | `y` | number | set with label: the y half of that point. Pass 0 otherwise. |
 | `link` | boolean | set on a P&ID only: true to LINK this component to the record that already holds the tag the fields make, as Assign Tag offers on a duplicate - only a component of the same class shown in another drawing (one item on two sheets); this row is removed and its graphic joins that record. Not reversible in Plant's tag registry. false refuses a duplicate. |
+| `part` | string | list_formats, set_format and delete_format: the project PART whose formats, "PnId" (P&ID) or "Piping" (3D); "" = the open drawing's part. Formats are project setup, so they need no drawing open: name the part then, or to reach the other part's formats without switching drawings. Pass "" otherwise. |
 
 ## `p3d_trace`
 

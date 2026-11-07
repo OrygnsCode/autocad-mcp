@@ -48,8 +48,8 @@ of them.
   set up what goes on the sheet: messages, reference dimensions, title block, tables, themes.
 - **Orthographics**: create, edit and regenerate views, annotate them, place bills of materials, and trace a graphic back
   to the 3D object it shows.
-- **Project data**: create projects, open drawings, read and change project settings, run reports, export and import
-  through the Data Manager, compare projects.
+- **Project data**: create projects and set them up (tag formats, picklists, specs) before a drawing exists, open
+  drawings, read and change project settings, run reports, export and import through the Data Manager, compare projects.
 - **Undo that tells you whether it worked**: `p3d_undo` with `verify` checks the drawing and the project data afterwards
   and reports what actually came back, not just that the command ran.
 

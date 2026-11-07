@@ -24,6 +24,9 @@ First public release, as a preview.
 - Spec authoring in `p3d_spec`: parts from Autodesk's catalogues added to a project's pipe spec and taken out again, the
   way the Specs and Catalogs Editor does it. A valve body comes in with the actuator its catalogue maps to its size, so a
   spec can carry real control valves. Both spec files are backed up before each change.
+- Project setup with no drawing open: tag formats, picklists, specs and the project's other settings, as Project Setup
+  does it, and `p3d_drawing create` makes a new project's first drawing from nothing. `p3d_tag` and `p3d_catalog` take
+  a `part`, so the P&ID's and the 3D model's formats and lists can each be read or changed without switching drawings.
 - `--read-only` and `--require-approval`, which refuse every write, or every write a person hasn't approved.
 - `p3d_undo` and `acad_undo` with `verify`, which check the drawing and the project data after the undo and report whether
   the change actually came back.
