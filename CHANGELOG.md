@@ -21,6 +21,9 @@ First public release, as a preview.
   covered.
 - The same release on npm: `npx @orygn/autocad-mcp install` runs the installer, and MCP clients that start servers
   through npx can run `@orygn/autocad-mcp` directly. Listed in the MCP Registry as `io.github.OrygnsCode/autocad-mcp`.
+- Spec authoring in `p3d_spec`: parts from Autodesk's catalogues added to a project's pipe spec and taken out again, the
+  way the Specs and Catalogs Editor does it. A valve body comes in with the actuator its catalogue maps to its size, so a
+  spec can carry real control valves. Both spec files are backed up before each change.
 - `--read-only` and `--require-approval`, which refuse every write, or every write a person hasn't approved.
 - `p3d_undo` and `acad_undo` with `verify`, which check the drawing and the project data after the undo and report whether
   the change actually came back.

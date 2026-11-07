@@ -381,30 +381,31 @@ until another opens or AutoCAD exits.
 
 ## `p3d_spec`
 
-**What a pipe spec allows**
+**Read or author a pipe spec**
 
-Group: on by default. Offered in read-only mode. Reads only.
+Group: on by default. Offered in read-only mode. Can change the project.
 
-The PIPE SPEC: which parts a line may actually use. Different from p3d_catalog action
-"parts", which reports everything the project CATALOGUE holds - a part is only placeable
-where the spec permits it.
-action "list" names the specs Plant offers for routing, plus any other spec files on disk.
-action "types" gives the part types one spec allows - Pipe, Elbow, Tee, Flange, valves.
-action "parts" gives the actual spec-approved parts for one partType, each with what it
-is ("Gate Valve" - the name is a catalogue code) and its ports; size narrows to one diameter.
-Each port carries its END CONDITION - flanged, butt weld, threaded, socket - which
-decides whether two parts can be joined.
-3D only, except list: a P&ID places symbols chosen by STYLE, not parts chosen by spec.
-All three are reads; spec authoring is not available through any API.
-Pass "" or 0 for anything the action does not use.
+The PIPE SPEC: which parts a line may use. p3d_catalog 'parts' reports the project catalogue;
+a part is placeable only where the spec permits it.
+"list" the specs; "types" the part types one spec allows; "parts" its parts of one partType
+(size narrows), each with what it is and its ports' END CONDITIONS, which decide joins.
+AUTHORING, as Autodesk's Specs and Catalogs Editor does it: "catalogs" the catalogue files;
+"catalog_parts" a catalogue's families of partType (family filters, spec marks sizes held),
+valve bodies with their actuators; "add_parts" puts sizes of one catalogue family into a
+project spec (a ValveBody arrives as a valve with its actuator: control valves);
+"remove_parts" takes a spec family's sizes out. Both back the spec up first; p3d_undo does
+not reach a spec file. 'types' and 'parts' need a 3D drawing open. Pass "" or 0 when unused.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `action` | one of `list`, `types`, `parts` | list = the project's specs; types = what one spec allows; parts. |
-| `spec` | string | The spec name, e.g. "CS300". Required for every action except list. Pass "" for list. |
-| `partType` | string | action 'parts' only: the part type, from action 'types'. Pass "" otherwise. |
-| `size` | number | action 'parts' only: narrow to one nominal size, in the project's units. Pass 0 for every size. |
-| `limit` | integer | action 'parts' only: maximum parts to return, 1-200. Use 50; pass 0 for the default. |
+| `action` | one of `list`, `types`, `parts`, `catalogs`, `catalog_parts`, `add_parts`, `remove_parts` | list = the project's specs; types; parts; catalogs; catalog_parts; add_parts; remove_parts. |
+| `spec` | string | The spec name, e.g. "CS300": required by types, parts, add_parts and remove_parts; for catalog_parts it marks which sizes that spec already holds. Pass "" otherwise. |
+| `partType` | string | parts: the part type, from action 'types'. catalog_parts: the catalogue part type, e.g. "ValveBody" or "Flange"; "" lists the types the catalogue holds. Pass "" otherwise. |
+| `size` | number | parts: narrow to one nominal size, in the project's units; catalog_parts: in the catalogue's own units (inches for the ASME catalogues). Pass 0 for every size. |
+| `limit` | integer | parts and catalog_parts: maximum returned, 1-200. Use 50; pass 0 for the default. |
+| `catalog` | string | catalog_parts and add_parts: the catalogue, by name ("ASME Valves Catalog") or full .pcat path, from action 'catalogs'. Pass "" otherwise. |
+| `family` | string | catalog_parts: a fragment of the family description to filter by. add_parts: one catalogue family's EXACT description, as catalog_parts lists it. remove_parts: the spec family's description, as 'parts' lists it under longDescription. Pass "" otherwise. |
+| `sizes` | string | add_parts and remove_parts: the sizes, comma separated, e.g. "3,4" or "3in, 6in"; "" means every size of the family. Pass "" otherwise. |
 
 ## `p3d_tag`
 

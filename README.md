@@ -39,6 +39,9 @@ of them.
 - **3D piping**: place pipe, fittings and valves from the project's specs; route pipe from a nozzle or an open pipe end,
   level or sloped, with the joints, flanges and welds the spec calls for; split, merge and substitute parts; add, change
   and remove nozzles; place and convert pipe supports.
+- **Pipe specs**: read what a spec allows, and add parts from Autodesk's catalogues to a project spec or take them out
+  again, as the Specs and Catalogs Editor does. Valve bodies come in with their actuators, so a spec can carry real
+  control valves.
 - **Equipment and steel**: place parametric equipment, import Inventor equipment packages, turn plain solids into
   equipment; place members, plates, grating, stairs, ladders and railings, and cut, trim, mitre and extend them.
 - **Isometrics**: produce registered isometrics and their bills of materials by line number, quick isos and DWF sets, and
