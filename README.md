@@ -29,7 +29,7 @@ instruments, line numbers, tags, specs and connectivity, in the P&ID and in the 
 of them.
 
 > [!NOTE]
-> **This is a preview.** 88 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 9
+> **This is a preview.** 89 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 8
 > are partly covered ([see which](docs/COVERAGE.md)). It is early, and your feedback decides what gets finished next.
 
 ## What an agent can do with it in Plant 3D
@@ -37,8 +37,10 @@ of them.
 - **P&ID**: place and tag equipment, valves and instruments; draw lines and connect them; manage line groups and off-page
   connectors; label objects; run Plant's validation and work through what it finds.
 - **3D piping**: place pipe, fittings and valves from the project's specs; route pipe from a nozzle or an open pipe end,
-  level or sloped, with the joints, flanges and welds the spec calls for; split, merge and substitute parts; add, change
-  and remove nozzles; place and convert pipe supports.
+  level or sloped, with the joints, flanges and welds the spec calls for; join parts already placed with the joint Plant's
+  routing would make (flanged with gasket and bolt set, socket weld, threaded, wafer, an olet tapped into its pipe); split,
+  merge and substitute parts, including another kind of valve in the same place; add, change and remove nozzles; place
+  and convert pipe supports and set their dimensions.
 - **Pipe specs**: read what a spec allows, and add parts from Autodesk's catalogues to a project spec or take them out
   again, as the Specs and Catalogs Editor does. Valve bodies come in with their actuators, so a spec can carry real
   control valves.
@@ -227,6 +229,12 @@ parameter is in the [tool reference](docs/TOOLS.md).
 - **Plant's isometric server sometimes crashes**, most often while it draws reference dimensions. That is a fault in Plant
   3D itself. Plant never finishes that run; `p3d_isometric` ends it right away, says it ended abnormally, and tells you to
   produce the line again, which works. Restart AutoCAD before producing more isometrics after a crash.
+- **A plot that switches layouts leaves the drawing marked as changed.** `acad_plot` has to make the layout it plots
+  current and then puts yours back, and AutoCAD counts that as a change, so closing the drawing asks to save. Nothing in
+  it changed; the plot's result says so (`unsavedAfter`).
+- **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
+  through the tools for the Support class, can leave the tags reading `?`. Putting the whole tag in the support's Number
+  works.
 
 ## Feedback and bug reports
 

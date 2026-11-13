@@ -6,7 +6,7 @@ Every AutoCAD Plant 3D 2027 menu command (Vault commands excluded), and how much
 - **Partial**: the command's main job works and is checked the same way; the options listed are not offered yet.
 - **Not applicable**: display toggles, palettes, editor exits and Vault or collaboration features, which are not something an agent does on a project.
 
-88 of the 97 applicable commands are covered and 9 are partial; 16 are not applicable.
+89 of the 97 applicable commands are covered and 8 are partial; 16 are not applicable.
 
 ## Structural steel
 
@@ -69,13 +69,13 @@ Every AutoCAD Plant 3D 2027 menu command (Vault commands excluded), and how much
 |---|---|---|---|
 | PLANTISOADDINFO | Covered | p3d_iso add_iso_information | Put a flow arrow, floor symbol, insulation symbol, location point, break point or start point on a pipe or fitting in the 3D model so the line's isometric draws it. |
 | PLANTISOADDMSG | Covered | p3d_iso add_iso_information | Attach a text message in an enclosure to a pipe so the isometric prints it. |
+| PLANTISOADDREFDIM | Covered | p3d_iso add_reference_dimension | Place a reference dimension from a pipe or fitting to a point in the model so the isometric dimensions the line to it. |
 | PLANTISOTBATTRIBUTESETUP | Covered | p3d_project iso_title_block, set_iso_title_attribute, add_iso_title_attribute and remove_iso_title_attribute; add_iso_title_attribute on a tag already drawn with no mapping maps it; set_iso_ldt | Inside the iso title block editor, map project and drawing properties onto attributes of the style's title block template so produced sheets fill them. |
 | PLANTISOTBNORTHARROW | Covered | p3d_project set_iso_north_arrow; iso_title_block reports northArrow | Place the north arrow block in a chosen corner of the iso title block template. |
 | PLANTISOTHEMESSETUP | Covered | p3d_project set_iso_style_default symbolLayer:<scheme> and dimensionStyle / tableStyle / textStyle / leaderStyle, add_iso_layer / remove_iso_layer, add_iso_style / remove_iso_style, iso_style_defaults | The Iso Themes dialog: the Default theme's dimension, multileader, table and text styles, the layer each symbol group of each theme goes on, and the buttons that make a new layer or style in the style's template. |
 | PLANTPCFTOISO | Covered | p3d_isometric pcf; p3d_isogen run | Turn one or more PCF files into isometric drawings in a chosen style, without the 3D model. |
 | PLANTPRODUCTIONISO | Covered | p3d_isometric create | Produce registered production isometric sheets for chosen lines in a style, with the BOM, cut piece, weld and spool lists its template has tables for, optional DWF and issue. |
 | PLANTQUICKISO | Covered | p3d_isometric quick | Produce an unregistered check isometric for selected objects, chosen lines or every line in the drawing, opened for review and never added to the project. |
-| PLANTISOADDREFDIM | Partial | p3d_iso add_reference_dimension | Places a reference dimension of any of the nine types on a straight pipe or a fitting, attached where you choose along it or square to the reference point, binds it to equipment so the equipment tag prints, and edits each placed dimension's display, enclosure, centerline, orientation and category fields; on an elbow Plant always attaches it at the elbow's corner, and binding to steel, floors or other pipes is not yet verified. |
 | PLANTISOTBTABLESETUP | Partial | p3d_project iso_tables, set_iso_table, set_iso_table_column | Edits isometric table titles and column headers on the Simple layout and the BOM sort order, applied to the style's template as Plant's Table Setup does; the other BOM layouts, adding or removing columns, BOM group order and the table settings (fabrication and erection split, cutback elbows, fixed-length pipe, long-description file, single schedule column, description type, instrument list) are not offered yet. |
 | PLANTISOLATE | Not applicable |  | Not an agent task: hide everything in the view except the selected Plant 3D objects. |
 | PLANTISOTBCLOSE | Not applicable |  | Not an agent task: leave the iso title block editor: save the template drawing if modified, close the block editor, clear ISOTBEDITOR and return to Project Setup. |
