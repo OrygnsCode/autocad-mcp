@@ -229,6 +229,9 @@ parameter is in the [tool reference](docs/TOOLS.md).
 - **Plant's isometric server sometimes crashes**, most often while it draws reference dimensions. That is a fault in Plant
   3D itself. Plant never finishes that run; `p3d_isometric` ends it right away, says it ended abnormally, and tells you to
   produce the line again, which works. Restart AutoCAD before producing more isometrics after a crash.
+- **AutoCAD sometimes shows "Unhandled exception has occurred in a component in your application"** (Object reference
+  not set to an instance of an object), most often just after a drawing closes. Click **Continue**. Until someone does,
+  AutoCAD can't take tool calls; they time out and name the box, so your agent can ask you to answer it.
 - **A plot that switches layouts leaves the drawing marked as changed.** `acad_plot` has to make the layout it plots
   current and then puts yours back, and AutoCAD counts that as a change, so closing the drawing asks to save. Nothing in
   it changed; the plot's result says so (`unsavedAfter`).

@@ -54,6 +54,8 @@ First public release, as a preview.
 - Plant's isometric server sometimes crashes during a run, most often while drawing reference dimensions. That is a fault
   in Plant 3D. `p3d_isometric` ends such a run right away and reports it. Produce the line again, and restart AutoCAD
   before producing more.
+- AutoCAD sometimes shows "Unhandled exception has occurred in a component in your application", most often just
+  after a drawing closes. Click Continue; until then tool calls time out, naming the box.
 - AutoCAD and the AI client have to run with the same rights. If AutoCAD runs as administrator and the client doesn't,
   the tools can't reach it; `verify.cmd` and the tools say when that is the cause.
 - Other MCP clients need the server entry added by hand; the README shows it.
