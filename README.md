@@ -217,8 +217,8 @@ parameter is in the [tool reference](docs/TOOLS.md).
 
 ## Limitations
 
-- **AutoCAD Plant 3D 2027 on Windows only.** AutoCAD 2025 and older use an older .NET than the plugin is built on, and
-  Plant 3D 2026 isn't supported yet. If a project ties you to an earlier version, [open an issue](../../issues/new/choose)
+- **AutoCAD Plant 3D 2027 on Windows only.** Plant 3D 2026 and 2025 aren't supported yet. If a project ties you to an
+  earlier version, [open an issue](../../issues/new/choose)
   and say which one; that tells us where to look next.
 - **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
   `acad_session` lists them and lets you pick.

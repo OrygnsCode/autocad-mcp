@@ -4,7 +4,7 @@ Notable changes to autocad-mcp. The format follows [Keep a Changelog](https://ke
 follow [Semantic Versioning](https://semver.org/). While the version starts with 0, a minor release can change how a tool
 behaves.
 
-## [0.1.0] - 2026-11-06
+## [0.1.0] - 2026-11-29
 
 First public release, as a preview.
 
