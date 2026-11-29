@@ -28,6 +28,12 @@ sits on is another row, and the connection between them is a third. autocad-mcp 
 instruments, line numbers, tags, specs and connectivity, in the P&ID and in the 3D model, and the deliverables that come out
 of them.
 
+
+
+https://github.com/user-attachments/assets/8b50cdba-1fd4-49a2-9968-7776f135a7e2
+
+
+
 > [!NOTE]
 > **This is a preview.** 89 of the 97 Plant 3D commands that make sense for an agent are fully covered and the other 8
 > are partly covered ([see which](docs/COVERAGE.md)). It is early, and your feedback decides what gets finished next.
