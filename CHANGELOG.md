@@ -44,7 +44,7 @@ First public release, as a preview.
 - Drawings: a new drawing gets its own identity, so its title block names it and not the template it came from;
   registering refuses a drawing made for another kind of project part, and `p3d_project` flags drawings that share an
   identity.
-- `--read-only` and `--require-approval`, which refuse every write, or every write a person hasn't approved.
+- `--read-only` and `--require-approval`, which refuse every write, or every write not yet approved for that exact call.
 - `p3d_undo` and `acad_undo` with `verify`, which check the drawing and the project data after the undo and report whether
   the change actually came back.
 

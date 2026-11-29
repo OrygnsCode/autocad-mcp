@@ -182,7 +182,10 @@ Two switches change how writes work. They can be used together:
 | Start the server with | What happens |
 |---|---|
 | `--read-only` or `AUTOCAD_MCP_READ_ONLY=1` | Every write is refused, and the 14 tools that only write are not offered. Reading works as normal. |
-| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write waits for a person to approve it. The agent is shown exactly what the write would do, and an approval covers that one call only. |
+| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows exactly what the write would do, and an approval covers that one call only. |
+
+The agent shows you the held write and asks; when you agree, it records the approval with `p3d_approve`. In Claude
+Desktop's Manual permission mode, keep `p3d_approve` on Allow once, so every approval is your own click.
 
 To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry. Running
 `install.cmd` again keeps both.
@@ -238,6 +241,11 @@ parameter is in the [tool reference](docs/TOOLS.md).
 - **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
   through the tools for the Support class, can leave the tags reading `?`. Putting the whole tag in the support's Number
   works.
+- **`acad_plot` can cut off an isometric whose page setup scales it to fit.** Plot those with AutoCAD's PLOT for now.
+- **A `modify_equipment` change that breaks a pipe joint can leave Plant's "Plant 3D Piping Errors" window open.** Click
+  **Close** in it and AutoCAD takes calls again.
+- **`modify_equipment` resets a `PartSubType` set by hand.** Set it again afterwards with `set_properties`.
+- **In a 3D drawing, `p3d_validate` action `check` doesn't report missing tags yet.** `p3d_find` shows them.
 
 ## Feedback and bug reports
 
