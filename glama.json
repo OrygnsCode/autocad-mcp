@@ -1,0 +1,21 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["OrygnsCode"],
+  "name": "autocad-mcp",
+  "description": "An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does, starting with AutoCAD Plant 3D 2027 on Windows 11. It runs inside AutoCAD and works through Plant 3D's own API on the project's engineering data: P&ID, 3D piping, equipment, structural steel, isometrics, orthographics, specs and tags. 41 tools, 18 on by default, with read-only and approval modes. Works with Claude Desktop, Claude Code, Cursor, Windsurf and VS Code.",
+  "keywords": [
+    "autocad",
+    "autocad-plant-3d",
+    "plant-3d",
+    "autodesk",
+    "cad",
+    "p-and-id",
+    "piping-design",
+    "piping-isometrics",
+    "plant-design",
+    "process-engineering",
+    "chemical-engineering",
+    "mcp",
+    "claude"
+  ]
+}
