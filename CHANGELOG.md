@@ -4,6 +4,36 @@ Notable changes to autocad-mcp. The format follows [Keep a Changelog](https://ke
 follow [Semantic Versioning](https://semver.org/). While the version starts with 0, a minor release can change how a tool
 behaves.
 
+## [Unreleased]
+
+## [0.1.1] - 2026-11-30
+
+### Fixed
+
+- `acad_plot` plotted a sheet whose own page setup scales it at 1:1 instead. Isometrics fitted to ANSI B (a custom scale
+  such as 1 : 1.486) came out with the bill of materials and title block cut off the page. The layout's own scale, plot
+  type and placement are now kept, and a failed plot names the step AutoCAD refused.
+- `p3d_validate` action `check` in a 3D drawing reported no missing or incomplete tags at all, though its description
+  promises them: a valve reading `?-?` passed unnoticed. It now reports every 3D part whose tag has an unset field, and
+  those Plant marked as duplicates with a trailing `?`. Nozzles are judged by their own number, since their composed tag
+  does not always follow it. The census gives each class's `tagsComplete` and `tagsIncomplete`.
+- `p3d_asset` action `modify_equipment` reset a `PartSubType` set by hand. Plant's rebuild writes back the subtype of the
+  package the equipment was placed from, so a heat exchanger set to `TEMATypeBEM` to match its P&ID symbol became
+  `General2HeatExchanger` again, and the P&ID-to-3D check reported a type mismatch. The value is now put back after the
+  rebuild, and the result's `partSubTypeKept` says so.
+- `modify_equipment` hung when the change broke a pipe joint. Moving a nozzle that a flanged pipe is joined to made Plant
+  show its "Plant 3D Piping Errors" list, which blocked AutoCAD until it was restarted. The list is now closed, and when
+  it opens during the call its rows come back in the result as `plantErrorList`.
+- `acad_capture` in mode `view` stretched the picture when the size asked would make the viewport's other side larger
+  than 2560 pixels. In a tall viewport, 1600 wide came back 1600x2560 instead of the view's shape. Both sides now scale
+  down together, and the result says so.
+
+### Security
+
+- The server is built on .NET 10.0.15. The .NET runtime 0.1.0 carried (10.0.11) has CVE-2026-111497, an out-of-bounds
+  write in its Brotli decoder. autocad-mcp never decompresses Brotli data and makes no network connections, so 0.1.0 was
+  not exposed through it, but a security scanner will flag that runtime in the 0.1.0 server.
+
 ## [0.1.0] - 2026-11-29
 
 First public release, as a preview.
@@ -65,4 +95,5 @@ First public release, as a preview.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 
+[0.1.1]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.0

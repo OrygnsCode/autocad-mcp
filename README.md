@@ -4,7 +4,7 @@
 
 **An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
-![Version](https://img.shields.io/badge/version-0.1.0%20Preview-0b7285)
+![Version](https://img.shields.io/badge/version-0.1.1%20Preview-0b7285)
 ![AutoCAD](https://img.shields.io/badge/AutoCAD-2027-c92a2a)
 ![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
@@ -89,7 +89,7 @@ The server is self-contained, so you don't need .NET installed.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.0-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+1. Download `autocad-mcp-0.1.1-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
    open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
    release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
@@ -189,8 +189,9 @@ Two switches change how writes work. They can be used together:
 | `--read-only` or `AUTOCAD_MCP_READ_ONLY=1` | Every write is refused, and the 14 tools that only write are not offered. Reading works as normal. |
 | `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows exactly what the write would do, and an approval covers that one call only. |
 
-The agent shows you the held write and asks; when you agree, it records the approval with `p3d_approve`. In Claude
-Desktop's Manual permission mode, keep `p3d_approve` on Allow once, so every approval is your own click.
+The agent shows you the held write and asks; when you agree, it records the approval with `p3d_approve`. That approval
+is only yours if your AI client asks you before it runs `p3d_approve`, so keep that tool on "ask every time" (Allow once
+in Claude Desktop's Manual permission mode). A client set to allow it automatically lets the agent approve its own writes.
 
 To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry. Running
 `install.cmd` again keeps both.
@@ -245,11 +246,6 @@ parameter is in the [tool reference](docs/TOOLS.md).
 - **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
   through the tools for the Support class, can leave the tags reading `?`. Putting the whole tag in the support's Number
   works.
-- **`acad_plot` can cut off an isometric whose page setup scales it to fit.** Plot those with AutoCAD's PLOT for now.
-- **A `modify_equipment` change that breaks a pipe joint can leave Plant's "Plant 3D Piping Errors" window open.** Click
-  **Close** in it and AutoCAD takes calls again.
-- **`modify_equipment` resets a `PartSubType` set by hand.** Set it again afterwards with `set_properties`.
-- **In a 3D drawing, `p3d_validate` action `check` doesn't report missing tags yet.** `p3d_find` shows them.
 
 ## Feedback and bug reports
 
