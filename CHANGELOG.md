@@ -6,6 +6,133 @@ behaves.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
+### Added
+
+- Usage stats. An installed release sends one anonymous report a day to `telemetry.orygn.tech`: counts in bands per tool
+  and action, our error codes, and for an unexpected error its type and the method in our code; the version, Windows 10
+  or 11, the AI client from a fixed list, the AutoCAD release and toolsets, and the names of optional switches that are
+  set. Never drawing, project or file names, arguments, results, error messages or an identifier; a tool or action name
+  the AI made up is counted only as unknown. The receiver records the country a report came from and stores no addresses. `AUTOCAD_MCP_TELEMETRY=off`, `DO_NOT_TRACK=1` and CI environments turn it off; `=log` writes the report
+  to the log instead. `acad_session` reports whether it is on and why, and the installer says so in its last line.
+- An update notice. When a newer release is out, the server says so once per session, in a tool result: the version, how
+  to update the copy that is installed (the zip's `install.cmd` or `npx @orygn/autocad-mcp@latest install`), and a link
+  to this changelog. An installed release asks the npm registry for the newest version number about once a day, after
+  the first tool call, and keeps the answer in `%LOCALAPPDATA%\autocad-mcp\update-check.json`; a build from source never
+  asks. The request carries the running version in its user agent and nothing from drawings, projects or tool calls.
+  `AUTOCAD_MCP_UPDATE_CHECK=off` turns it off. The release's server is about 3 MB larger for the HTTP client.
+
+- The installer sets up the ChatGPT desktop app and Codex, which read `config.toml` in `.codex` (or `CODEX_HOME`). It adds
+  or updates only its own `[mcp_servers.autocad]` table and keeps every other line of the file, which the app also
+  writes. The entry raises two Codex defaults that would otherwise get in the way: the 300 s tool timeout, which
+  `p3d_isogen` (up to an hour on a large set of PCF files) and a project-wide `p3d_cog` report (up to 8 minutes) can
+  outlast, and the 5,000-byte schema limit, over which Codex drops every parameter description (seven
+  of the tools are larger). A value you set yourself is kept.
+
+### Changed
+
+- `p3d_isometric` `status` waits for a run in progress: it reads Plant's log every 3 s and answers as soon as the run
+  ends, for up to 25 s, with `waitedSeconds` saying how long it waited. A run still going after that is answered with
+  `runInProgress` set, as before. A status call can now hold for 25 s, plus the time to read back the sheets of a run that
+  has just ended.
+- `p3d_nozzle` `edit` works on imported equipment too: it changes a nozzle's size, class, facing or end type as
+  Plant 3D's nozzle grip menu does. As on a pump, Plant's undo of the edit leaves the nozzle rows' `Size` text and the
+  centre of gravity it wrote to them at their edited values; the `Size` text stays even when the drawing
+  is closed without saving.
+- `p3d_nozzle` `edit` works on a pump (parametric equipment): it changes a nozzle's size, pressure class, facing or end
+  type as Plant 3D's nozzle grip menu does. Plant reshapes the pump around the new nozzle and can move another nozzle's
+  port; the result lists every port that moved in `portsMoved`, and an edit that would move a port with a joint on it
+  is refused. Plant's undo of such an edit leaves the nozzle rows' `Size` text and the centre of gravity it wrote to
+  them at their edited values. A nozzle's own location parameters stay fabricated-only, as in Plant's nozzle editor.
+- `p3d_project` `create` makes missing parent folders, as Plant 3D's New Project wizard does, and names the topmost one
+  it made in `parentFoldersMade`. It used to refuse a path whose parent did not exist.
+- Five tool titles now say what the tools cover. `p3d_asset`, `p3d_find`, `p3d_get` and `p3d_delete` work on equipment,
+  piping and supports in 3D as well as on the P&ID, and `p3d_catalog` covers classes, styles and allowed values.
+
+### Fixed
+
+- `p3d_connect` `parts` refused a flanged joint at an equipment nozzle when the part's face missed by a rounding error
+  (0.0000013 in one run), so the part had to be moved by hand first. Where the part is joined to nothing else and its
+  face is 0.001 or less off along the nozzle's axis, Plant's own routing joint now closes the gap by moving the part onto
+  the face, and `closedGap` says how far. A part joined at its other end, or off to the side, is still refused.
+- `p3d_tag` `set` left a support's tag at "?" when the support's tag format named two fields or began with text: Plant
+  did not compose a new support's tag from such a format on its own. Where Plant's tag does not follow the fields,
+  the tag is now composed and written as Plant's Assign Tag dialog does it (unique, written with the fields), and
+  `composedBy` says so. `set_format` warns about text before a format's first field, which Plant's composition has no
+  place for.
+- `p3d_tag` `assign_format` on the P&ID part refused every class, even with a format made for that class, saying it could
+  take none. It now offers what Project Setup's P&ID class settings offer: the formats made for the class or a class it
+  inherits from. `set_format`'s note no longer says assigning a format is unsupported.
+- `p3d_nozzle add` on 3D equipment no longer answers an internal error when the new nozzle lands where one already is.
+  It refuses before Plant's rebuild, naming the nozzle that is there and its row, and points at `p3d_nozzle edit`; a
+  second nozzle on an existing one's axis (same location, another length), which Plant would accept, is refused the
+  same way. `attachment_points` now reports each nozzle's own LOC, H, A and L on fabricated equipment, so a free spot
+  can be chosen first. Equipment that already had two nozzles on one spot no longer refuses every later add: Plant's
+  'Congruent Nozzle Ports' warning about them is passed on in `plantWarning` and the new nozzle is added.
+- `p3d_pipe` `from_nozzle` no longer undoes a good route as an internal error when its last leg ends where a straight
+  pipe of the same line begins: Plant joins the two into one pipe through that point, and the result says so in `merged`.
+- After `p3d_iso` `import_pcf`, AutoCAD's global geometry tolerance stayed at the PCF file's coordinate precision
+  (0.00015 instead of 1e-10) for the rest of the session, as Plant's own PCF import leaves it, and a later edit that
+  rebuilds equipment, such as `p3d_nozzle` `edit` on a vessel, could then lose a joint or be refused for one. The import
+  now puts the tolerance back and reports the value it found in `toleranceRestored`.
+- `p3d_report` `line_list` with a 3D model open answered an empty list for the whole project. It now lists the 3D
+  part's line groups, with size, spec and insulation, and says so; scope `active_drawing` lists the ones that model holds.
+  `detailed`, which lists P&ID line segments, is refused there. On an isometric or ortho drawing it is refused, as
+  `p3d_linegroup` `list` is.
+- When a Plant 3D call made Plant raise its "Plant 3D Piping Errors" list, AutoCAD could stop responding until it was
+  restarted: placing a fitting whose end met another part's port the wrong way round did it, and clicking the list's
+  Close did not clear it. The list is now closed during every Plant call, and what it said comes back in the result as
+  `plantErrorList`, or in the refusal's detail when the call refuses. Before, this was done only for `modify_equipment`
+  and the routing actions.
+- Some refusals came only after the drawing had been opened for the change, which left an empty undo step: the next
+  plain undo changed nothing. They now come first and leave no step: `p3d_nozzle` `add` and `edit` (a size, class or
+  parameter Plant would not take, an unknown field), `acad_modify` (a scale factor of 0 or less, a missing move or copy
+  offset, an erased object, one on a locked layer) and `acad_create` (points or sizes the shape cannot take).
+- The Plant 3D tools that group an edit into one undo step left an empty step behind even when they changed nothing:
+  `p3d_asset` `set_properties`, `move`, `rotate` and `edit_symbol`, `p3d_tag` `set`, `p3d_cog` `set` and `reset`,
+  `p3d_linegroup` `update`, `p3d_iso` `edit_reference_dimension` and `p3d_bulk`. A call refused by the checks made
+  before anything is written (a row that does not exist, the wrong kind of drawing, a locked part) or one with nothing
+  to change (a part already where it was asked to go, a rotation by whole turns, a row `p3d_bulk` cannot use, a
+  `set_properties` or `p3d_tag` `set` call whose every property or field is refused) now leaves no step, so the next
+  undo, verified or not, reverses the change before it. A refusal that comes once a write has begun still leaves one:
+  a `p3d_bulk` change refused part way, or `p3d_tag` `set` refusing a line number another line already holds, or a
+  duplicate tag after a `{next}` number was drawn. A call that does write runs its checks twice.
+- `p3d_undo` with `verify` waits for each undo to finish in AutoCAD before it queues another, so that two cannot land
+  together and take back more than was asked. After an undo the plugin had not queued itself, such as Ctrl+Z in AutoCAD
+  or `acad_undo`, that wait was satisfied before the next undo had run. It now counts those undos too.
+- `p3d_asset` `rotate` of a P&ID symbol by less than 0.01 degrees off a whole number of turns (0.005, or 359.996)
+  turned it and then reported `rotated: false`, blaming a whole number of turns or Plant keeping the symbol aligned to
+  its line. The turn is now checked against half its own size.
+- `p3d_nozzle` `add` given a parameter value Plant would not take, such as `{"H": "abc"}`, added the nozzle with Plant's
+  default for it and reported success. It is now refused and nothing is added.
+- `p3d_tag` `set_format` on the P&ID part with `save` true, while a P&ID drawing was open, brought up AutoCAD's "An error
+  occurred during save" message, and AutoCAD waited for someone to answer it before doing anything else. The format is
+  now saved to the project without that, and the result's `savedToFile` reports what reading the project's style drawing
+  back from disk found. A save that fails leaves the project as it was.
+- `p3d_tag` `delete_format` on the P&ID part answered without removing anything, because Plant's own delete looks in the
+  wrong place for P&ID formats. It now deletes the format from the project's style drawing, as Project Setup does, and
+  refuses one that a class still uses. `goneFromFile` reports what reading the drawing back from disk found.
+- When the AI client gave up on a `p3d_isogen` call (ChatGPT ends a tool call at 300 s by default), Plant's isometric
+  engine kept running behind it, then stalled with about 800 MB held until it was ended by hand. It is now stopped with
+  the call, whether the client cancels it or the call's own time limit runs out.
+- On a computer with more than one release of Plant 3D, `p3d_isogen` ran the oldest release's isometric engine on the
+  project's newer configuration. It now runs the engine of the AutoCAD it is connected to, or the newest when none is
+  running, and the result's `engine` names it.
+- `p3d_tag` `set_format` and `assign_format` with an empty `fieldsJson`, and `p3d_connect` `route` with `changesJson` `{}`,
+  failed with `ACAD.INTERNAL`. The two `p3d_tag` actions now refuse and name the field they need; `route` runs with no
+  options, as it does for `""`.
+- Four things the tool descriptions got wrong or left out:
+  - `p3d_ortho` `scale` 0 is Plant's own 1:4, not a project setting.
+  - `p3d_validate` `set_rule` applies to everyone on the project, and `p3d_undo` does not reverse it.
+  - `p3d_ortho` `model_states` with layers "models" erases the frozen and off layers each view stored, at its next update.
+  - `p3d_connect` `route` reaches equipment nozzles rather than refusing equipment, and reads `fromPort` and `toPort`.
+    A part with more than one port needs one named.
+- The entries the installer writes for AI apps now start cmd with `/d`. Without it, a cmd AutoRun set in the registry
+  (a `chcp`, a Python environment's hook, a shell's banner) runs first, and anything it prints lands in the connection
+  ahead of the server. The next install or `register` updates existing entries without asking again, keeping anything
+  you added after the launcher, and `verify` names an entry still in the older form.
+
 ## [0.1.1] - 2026-11-30
 
 ### Fixed
@@ -95,5 +222,6 @@ First public release, as a preview.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 
+[0.1.2]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.2
 [0.1.1]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.0

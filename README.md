@@ -4,7 +4,7 @@
 
 **An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
-![Version](https://img.shields.io/badge/version-0.1.1%20Preview-0b7285)
+![Version](https://img.shields.io/badge/version-0.1.2%20Preview-0b7285)
 ![AutoCAD](https://img.shields.io/badge/AutoCAD-2027-c92a2a)
 ![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
@@ -71,8 +71,9 @@ flowchart LR
 ```
 
 Your MCP client talks to a small server on your machine. The server talks to a plugin running inside AutoCAD over a local
-named pipe protected by a per-session token. There is no language model inside autocad-mcp and no cloud service, and it makes
-no network connections of its own.
+named pipe protected by a per-session token. There is no language model inside autocad-mcp and no cloud service. It makes
+two network requests of its own: whether a newer version exists, and one anonymous usage report a day (see Updates and
+Usage stats).
 
 Running inside AutoCAD is what makes the engineering data reachable. From outside, through COM or AutoLISP, a P&ID is just
 blocks and polylines. The trade-off is that AutoCAD has to be running on the same machine. Each toolset is a module of its
@@ -89,7 +90,7 @@ The server is self-contained, so you don't need .NET installed.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.1-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+1. Download `autocad-mcp-0.1.2-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
    open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
    release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
@@ -133,6 +134,24 @@ Then start AutoCAD Plant 3D and run `npx @orygn/autocad-mcp verify`. `npx @orygn
 `register` adds it to AI clients installed later, and `--per-user`, `--yes` and `--no-register` work like the switches
 above.
 
+### Updates
+
+When a newer release is out, the server says so once per session, in a tool result: the new version, how to update the
+copy you installed (from the zip or from npm), and a link to the changelog. To know, an installed release asks the npm
+registry for the newest version number of `@orygn/autocad-mcp` about once a day, starting after the first tool call. The
+request carries the version you run in its user agent; nothing from your drawings, projects or tool calls is sent. To turn
+it off, set `AUTOCAD_MCP_UPDATE_CHECK=off` in the server's environment (an `env` block in the client's entry, as for the
+switches under Safety).
+
+### Usage stats
+
+An installed release sends one anonymous report a day to `telemetry.orygn.tech`, so we can see which tools are used and
+which fail, and fix the right things. It holds counts of tool use and errors and the versions involved. It never holds
+drawing, project, line or tag names, file paths, what you asked or what came back, or any identifier for you or your
+machine, and it is never sold or shared. `acad_session` says whether it is on. To turn it off, set
+`AUTOCAD_MCP_TELEMETRY=off` in the server's environment (`DO_NOT_TRACK=1` works too); `AUTOCAD_MCP_TELEMETRY=log` writes
+the report to the server's log instead, so you can see what would be sent.
+
 ## Connect your AI client
 
 `install.cmd` looks for these clients and asks before adding the server to each one:
@@ -160,7 +179,7 @@ For any other MCP client, add this entry to its configuration:
   "mcpServers": {
     "autocad": {
       "command": "cmd.exe",
-      "args": ["/c", "C:\\Users\\<you>\\.mcp-servers\\autocad-mcp\\run.cmd"]
+      "args": ["/d", "/c", "C:\\Users\\<you>\\.mcp-servers\\autocad-mcp\\run.cmd"]
     }
   }
 }
@@ -169,7 +188,7 @@ For any other MCP client, add this entry to its configuration:
 Or add it to Claude Code yourself, from Command Prompt:
 
 ```
-claude mcp add --scope user autocad -- cmd.exe /c "%USERPROFILE%\.mcp-servers\autocad-mcp\run.cmd"
+claude mcp add --scope user autocad -- cmd.exe /d /c "%USERPROFILE%\.mcp-servers\autocad-mcp\run.cmd"
 ```
 
 ## Safety

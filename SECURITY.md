@@ -1,7 +1,10 @@
 # Security
 
 autocad-mcp runs on your own machine. The server talks only to your MCP client and to the plugin inside your AutoCAD, over a
-local named pipe protected by a per-session token. It makes no network connections of its own.
+local named pipe protected by a per-session token. It makes two network requests of its own, both over HTTPS: the update
+check (about once a day, the npm registry, for the newest version number) and the daily usage report to
+telemetry.orygn.tech (counts and error codes, no drawing or project data). `AUTOCAD_MCP_UPDATE_CHECK=off` and
+`AUTOCAD_MCP_TELEMETRY=off` turn them off.
 
 ## Reporting a problem
 
