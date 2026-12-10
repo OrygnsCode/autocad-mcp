@@ -8,6 +8,8 @@ Every AutoCAD Plant 3D 2027 menu command (Vault commands excluded), and how much
 
 89 of the 97 applicable commands are covered and 8 are partial; 16 are not applicable.
 
+On AutoCAD Plant 3D 2026 the same commands are offered, except what its API lacks: steel plates, gratings and footings, the export of the validation summary, and putting a line's isometric sheets into one drawing. Those are refused there.
+
 ## Structural steel
 
 | Command | Status | Tools | What it does here |

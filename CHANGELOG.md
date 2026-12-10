@@ -6,6 +6,53 @@ behaves.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-10
+
+### Added
+
+- AutoCAD Plant 3D 2026. The plugin loads in AutoCAD 2026 as well as 2027, and every tool works there as far as 2026
+  goes. Its API has no steel plates, gratings or footings, no export of the validation summary and no option to put a
+  line's isometric sheets into one drawing, so those are refused on 2026, saying this release of Plant 3D has none. Its
+  P&ID Line List counts no modelled percentage, so `p3d_linegroup` `pid_line_list` there lists each line's segments,
+  assets and 3D line group, without matching segments to pipes or a percentage. Plant 3D 2026 needs .NET 10, which
+  Autodesk's update Plant 3D 2026.2 brought and a new install already has; the installer checks for it and says how to
+  get it. When Plant 2026's isometric server crashes mid-run, AutoCAD 2026 closes, as Plant 2026 does not catch that
+  (2027 does), so save your drawings before producing isometrics there; `p3d_isometric`'s description tells the AI so.
+
+- `p3d_validate` action `clash`: the parts of the open 3D drawing that run into each other, each with both sides (row id,
+  class, tag), where, and a depth to sort them by: the overlap's thinnest width, so a part that wraps around another reads
+  deeper than it goes in. It checks Plant's parts and plain 3D solids in that drawing. Contacts a plant model has by
+  design are counted, not listed: parts joined to each other or through one joint, at any depth (a support's clamp wraps
+  its pipe); overlaps under 1/8 in. (3 mm), such as a pipe resting on a beam; and any two steel objects, which Plant
+  draws overlapping where they meet, so a member through another member is not reported either. A part thinner than
+  1/8 in. is counted the same way, as its overlap reads no deeper than its own thickness. Not seen: other drawings,
+  xrefs included; blocks, surfaces and meshes; a part wholly inside another; gratings, which Plant draws as outlines.
+  Time follows the heaviest solids: SampleProject's 1-PE-001, 1,570 parts with
+  geometry, took about 42 seconds, 36 of them for one imported equipment solid, and AutoCAD is busy while a part is
+  meshed. A check the client cuts off is picked up where it stopped by the next check of the same drawing within ten
+  minutes, unless a part changed in between.
+
+### Fixed
+
+- `p3d_project` `create` read Plant's project templates, the P&ID style files and the shipped P&ID template from AutoCAD
+  2027's default install folder, whichever AutoCAD was running and wherever it was installed, and `p3d_drawing`
+  `create` fell back to that P&ID template from there. They now come from the `PLNT3D` folder of the running AutoCAD.
+- The server read an `appsettings.json` from the folder the AI client started it in, which for Claude Code is your
+  project. A malformed one there stopped the server from starting, and a valid one could change its logging. It now
+  looks for one only beside its own exe, where none is installed; its settings come from its command line and
+  environment variables.
+
+### Security
+
+- The server is built on .NET 10.0.16. Earlier servers carry 10.0.14 (0.1.0) or 10.0.15 (0.1.1 and 0.1.2), which have
+  the advisories 10.0.16 fixes. Most are in parts the server does not use (ASP.NET Core, Linux-only TLS, the NuGet
+  client, ZIP archives, COSE, `WinHttpHandler`), and it never calls `SendPacketsAsync` (CVE-2026-133293) or uses QUIC
+  (CVE-2026-135352, CVE-2026-139922). Two are denial of service in JSON parsing (CVE-2026-128145, CVE-2026-136570):
+  crafted JSON in a tool call or in a settings file in the folder the server starts in (see Fixed), crafted text in a
+  drawing's or project's data, which the plugin passes to the server as JSON, or, from 0.1.2, crafted JSON in the npm
+  registry's answer to the update check could make the server use excess CPU or memory. Neither discloses data or runs
+  code.
+
 ## [0.1.2] - 2026-12-08
 
 ### Added
@@ -157,9 +204,10 @@ behaves.
 
 ### Security
 
-- The server is built on .NET 10.0.15. The .NET runtime 0.1.0 carried (10.0.11) has CVE-2026-111497, an out-of-bounds
-  write in its Brotli decoder. autocad-mcp never decompresses Brotli data and makes no network connections, so 0.1.0 was
-  not exposed through it, but a security scanner will flag that runtime in the 0.1.0 server.
+- The server is built on .NET 10.0.15. 0.1.0 carried 10.0.14, which a security scanner will flag for the advisories
+  10.0.15 fixes. None of them reach the server: they are in ASP.NET Core, Visual Studio, the test and build tools,
+  `HttpListener` and CBOR, none of which it uses. (This entry first said 0.1.0 carried 10.0.11 and named
+  CVE-2026-111497; 0.1.0 was built on 10.0.14, which already has that fix.)
 
 ## [0.1.0] - 2026-11-29
 
@@ -222,6 +270,7 @@ First public release, as a preview.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 
+[0.1.3]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.3
 [0.1.2]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.2
 [0.1.1]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.0

@@ -4,8 +4,8 @@
 
 **An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
-![Version](https://img.shields.io/badge/version-0.1.2%20Preview-0b7285)
-![AutoCAD](https://img.shields.io/badge/AutoCAD-2027-c92a2a)
+![Version](https://img.shields.io/badge/version-0.1.3%20Preview-0b7285)
+![AutoCAD](https://img.shields.io/badge/AutoCAD-2026%20%7C%202027-c92a2a)
 ![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
 ![MCP](https://img.shields.io/badge/MCP-server-5f3dc4)
@@ -20,7 +20,7 @@
 autocad-mcp runs inside AutoCAD and works through each toolset's own API, so an agent reaches the engineering data a
 toolset keeps, not just the geometry on screen.
 
-**AutoCAD Plant 3D 2027 is the first toolset it supports, and it goes deep.** More of AutoCAD's toolsets, such as
+**AutoCAD Plant 3D, 2026 and 2027, is the first toolset it supports, and it goes deep.** More of AutoCAD's toolsets, such as
 Electrical and Mechanical, are planned.
 
 It is not a remote control for drawing lines. In Plant 3D a valve on a P&ID is a row in the project database, the line it
@@ -82,15 +82,16 @@ own inside the plugin, which is how new toolsets get added.
 ## Requirements
 
 - Windows 11
-- AutoCAD Plant 3D 2027, signed in. The installer checks which AutoCAD you have and stops before installing anything if it
-  isn't 2027.
+- AutoCAD Plant 3D 2026 or 2027, signed in. The installer checks which AutoCAD you have and stops before installing anything
+  if it finds neither 2026 nor 2027. Plant 3D 2026 needs .NET 10, which Autodesk's update Plant 3D 2026.2 brought and a
+  new install already has, and the installer checks for that too.
 - An MCP client, such as Claude Desktop or Claude Code
 
-The server is self-contained, so you don't need .NET installed.
+The server is self-contained, so you don't need .NET installed for it.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.2-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+1. Download `autocad-mcp-0.1.3-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
    open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
    release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
@@ -242,8 +243,12 @@ parameter is in the [tool reference](docs/TOOLS.md).
 
 ## Limitations
 
-- **AutoCAD Plant 3D 2027 on Windows only.** Plant 3D 2026 and 2025 aren't supported yet. If a project ties you to an
+- **AutoCAD Plant 3D 2026 and 2027 on Windows only.** Plant 3D 2025 isn't supported yet. If a project ties you to an
   earlier version, [open an issue](../../issues/new/choose) and say which one; that tells us where to look next.
+- **Plant 3D 2026 has less to work with than 2027.** Its API has no steel plates, gratings or footings, no export of the
+  validation summary and no option to put a line's isometric sheets into one drawing; the tools say so when you ask for one
+  of these on 2026. Its P&ID Line List counts no modelled percentage, so on 2026 the line list shows each line's segments,
+  assets and 3D line group without one.
 - **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
   `acad_session` lists them and lets you pick.
 - **AutoCAD and your AI client need the same rights.** If AutoCAD runs as administrator and the client doesn't, Windows
@@ -255,7 +260,9 @@ parameter is in the [tool reference](docs/TOOLS.md).
   are still to come.
 - **Plant's isometric server sometimes crashes**, most often while it draws reference dimensions. That is a fault in Plant
   3D itself. Plant never finishes that run; `p3d_isometric` ends it right away, says it ended abnormally, and tells you to
-  produce the line again, which works. Restart AutoCAD before producing more isometrics after a crash.
+  produce the line again, which works. Restart AutoCAD before producing more isometrics after a crash. On Plant 3D 2026
+  the crash closes AutoCAD itself: Plant 2026 does not catch it, where 2027 does. Save your drawings before producing
+  isometrics there.
 - **AutoCAD sometimes shows "Unhandled exception has occurred in a component in your application"** (Object reference
   not set to an instance of an object), most often just after a drawing closes. Click **Continue**. Until someone does,
   AutoCAD can't take tool calls; they time out and name the box, so your agent can ask you to answer it.

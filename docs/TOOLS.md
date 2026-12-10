@@ -504,22 +504,22 @@ Group: on by default. Offered in read-only mode. Can change the project.
 action "check" finds data defects, each with a row id and a fix: missing or incomplete tags
 ("?" unfinished; a line group's number duplicated or unregistered), duplicate tags and
 line numbers, lines in no line group, objects connected to nothing, dangling off-page
-connectors; scope "project" checks EVERY drawing. "pid_3d" asks PLANT whether the 3D model
-agrees with the P&ID (one-sided parts, other types, other values).
-"rules" lists Plant's rules with project flags; "plant_rules" RUNS them (VALIDATE) on the
-open drawing, the project, a folder or named drawings; "set_rule" toggles one.
-"stale_labels": the open P&ID's labels showing stale data;
-"fix_stale_labels" updates them, unsaved. VALIDATESUMMARY's: "summary" rereads the last
-plant_rules run, "ignore"/"unignore"/"erase" act on its errors (issuesJson), "export"
-writes it to path (.csv/.xlsx). On 3D "check" costs one undo step.
+connectors; scope "project" checks EVERY drawing; on 3D it costs an undo step.
+"clash": parts of the open 3D drawing running into each other, deepest first.
+"pid_3d" asks PLANT whether the 3D model agrees with the P&ID (one-sided parts, values).
+"rules" lists Plant's rules with project flags; "plant_rules" RUNS them (VALIDATE) on
+drawings, a folder or the project; "set_rule" toggles one.
+"stale_labels": the open P&ID's stale labels, "fix_stale_labels" updates them.
+VALIDATESUMMARY's: "summary" rereads the last plant_rules run, "ignore"/"unignore"/"erase"
+act on its errors (issuesJson), "export" writes it to path (.csv/.xlsx).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `action` | one of `check`, `rules`, `pid_3d`, `plant_rules`, `set_rule`, `stale_labels`, `fix_stale_labels`, `ignore`, `unignore`, `erase`, `export`, `summary` | check = run this server's checks; rules = list Plant's own rules with their project flags; plant_rules = run Plant's own rules and list its errors; set_rule = turn one of Plant's rules on or off for the project, for everyone on it (p3d_undo does not reverse it: the result's 'was' is the way back); pid_3d = compare the 3D model against the P&ID; stale_labels = the open P&ID's labels whose text no longer matches their object's data (Plant's Drawing Checker); fix_stale_labels = bring them in line (the drawing is left unsaved); ignore / unignore = set plant_rules errors Ignored or not; erase = erase the plain AutoCAD objects errors of the active P&ID are about, as the summary's Erase (the drawing is left unsaved; for another drawing's error, p3d_drawing open it first, as the summary opens it when the error is picked); export = write the last plant_rules run to path, as the summary's Export; summary = that run's errors again without validating (VALIDATESUMMARY). To show an error as the summary's zoom does: p3d_drawing open its drawing, then acad_capture zoom 'point' on the issue's point when it has one, or with its zoomTo [x,y,z,radius] (an error with several objects, framed together as the summary frames them), else zoom 'object' on its handle, and acad_highlight the handles. |
-| `scope` | one of `project`, `active_drawing` | project = every drawing (right for a review); active_drawing = only the open one. |
+| `action` | one of `check`, `rules`, `pid_3d`, `plant_rules`, `set_rule`, `stale_labels`, `fix_stale_labels`, `ignore`, `unignore`, `erase`, `export`, `summary`, `clash` | check = run this server's checks; rules = list Plant's own rules with their project flags; plant_rules = run Plant's own rules and list its errors; set_rule = turn one of Plant's rules on or off for the project, for everyone on it (p3d_undo does not reverse it: the result's 'was' is the way back); pid_3d = compare the 3D model against the P&ID; stale_labels = the open P&ID's labels whose text no longer matches their object's data (Plant's Drawing Checker); fix_stale_labels = bring them in line (the drawing is left unsaved); ignore / unignore = set plant_rules errors Ignored or not; erase = erase the plain AutoCAD objects errors of the active P&ID are about, as the summary's Erase (the drawing is left unsaved; for another drawing's error, p3d_drawing open it first, as the summary opens it when the error is picked); export = write the last plant_rules run to path, as the summary's Export; summary = that run's errors again without validating (VALIDATESUMMARY); clash = which parts of the open 3D drawing run into each other, each with both sides, the depth and the point; parts joined to each other or through one joint, two steel objects, and contacts under 1/8 in. (3 mm) are expected and counted, not listed. To show an error as the summary's zoom does: p3d_drawing open its drawing, then acad_capture zoom 'point' on the issue's point when it has one, or with its zoomTo [x,y,z,radius] (an error with several objects, framed together as the summary frames them), else zoom 'object' on its handle, and acad_highlight the handles. |
+| `scope` | one of `project`, `active_drawing` | project = every drawing (right for a review); active_drawing = only the open one. clash always checks the open drawing alone. |
 | `limit` | integer | Maximum issues to return. Use 100; 500 is the maximum. |
 | `rule` | string | set_rule: the rule's guid from action rules, e.g. "nonTerminatingLine" or "PnP3dInterop.MismatchedPropsRule.Guid" (a name is accepted when only one rule carries it). plant_rules: one or more guids, comma separated, to REVALIDATE only those rules on the chosen drawings and keep the last run's other errors, as the summary's Revalidate on a rule node; or "*" to revalidate the chosen drawings' own nodes (every enabled rule on them) and keep the other drawings' errors, as its Revalidate on a drawing node, where a plain plant_rules starts a new run; or a JSON object, drawing name -> "*" or rule guids, e.g. {"1-A1-1001":"*","1-A1-1002":"nonTerminatingLine"}, to revalidate those drawing and rule nodes picked together in one go, as a multi-selection in the summary (drawings and folder then ""). Pass "" otherwise. |
-| `enabled` | boolean | set_rule: true to enable the rule for the project, false to disable it. fix_stale_labels: true to also draw Plant's revision clouds around the labels it fixed (their handles come back). export: true to leave ignored errors out of the file, as the summary's Hide Ignored box does. Pass false otherwise. |
+| `enabled` | boolean | set_rule: true to enable the rule for the project, false to disable it. fix_stale_labels: true to also draw Plant's revision clouds around the labels it fixed (their handles come back). export: true to leave ignored errors out of the file, as the summary's Hide Ignored box does. clash: true also lists the expected contacts. Pass false otherwise. |
 | `folder` | string | plant_rules only: a project FOLDER's guid (p3d_project action 'settings' lists each part's folders) to validate just the drawings under it, subfolders included - the Project Manager's Validate on a folder; scope is then not used. Pass "" otherwise. |
 | `drawings` | string | plant_rules only: drawing names, comma-separated, e.g. "1-A1-1001,1-A1-1002", validated together as the Project Manager validates drawings picked in its tree; P&ID and model drawings only; with folder, the folder's drawings and these are one selection; scope is then not used. Pass "" otherwise. |
 | `issuesJson` | string | ignore, unignore and erase only: the errors, a JSON array of {"ruleGuid","drawingGuid","handle"} taken from the last plant_rules run (an issue's ruleGuid, drawingGuid and one of its handles). Plant saves the statuses in each drawing's .pnperrors and the next plant_rules reports them. Pass "" otherwise. |
@@ -840,17 +840,17 @@ on total failure.
 
 Group: `--tool-group iso`: isometrics and orthographics. Offered in read-only mode. Can change the project.
 
-Produces REGISTERED isometric drawings for lines, plus their bill of materials (p3d_iso lists them).
+Produces REGISTERED isometric drawings for lines, with their BOM (p3d_iso lists them).
 "create" takes the group's lineNumber FIELD - "32", never its tag "CWS-32"; "1062,1063" runs
 several in ONE production. "quick" is Plant's Quick Iso into the style's QuickIsos folder (or
 outputDir), registering nothing - with rowIds, of those parts as a selection. "pcf" is Plant's
 Create Iso from PCF on pcfPath's files, inside AutoCAD, registering nothing.
 optionsJson: the dialog's per-run options. exports "bom": a BOM per sheet.
-overwriteExisting true regenerates, idempotent; without it existing sheets are REFUSED,
-as Plant writes "... (2).dwg" duplicates.
+overwriteExisting true regenerates, idempotent; without it existing sheets are REFUSED
+(Plant would write "(2)" copies).
 ASYNCHRONOUS: returns once Plant accepts the run; "status" (same style) waits for it, reads Plant's record,
 "open" opens a sheet, "dwf" makes one DWF.
-Needs a 3D Piping drawing open.
+Needs a 3D Piping drawing open. Plant 3D 2026: save first; a crash of Plant's iso server closes AutoCAD.
 
 | Parameter | Type | Meaning |
 |---|---|---|
