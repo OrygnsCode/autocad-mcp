@@ -164,6 +164,7 @@ the report to the server's log instead, so you can see what would be sent.
 | Cursor | `%USERPROFILE%\.cursor\mcp.json` |
 | Windsurf | `%USERPROFILE%\.codeium\windsurf\mcp_config.json` |
 | VS Code | your user `mcp.json` (the default profile) |
+| ChatGPT / Codex | `%USERPROFILE%\.codex\config.toml` (or `CODEX_HOME`), its `[mcp_servers.autocad]` table |
 
 Everything else in those files is kept: your other servers, and anything you've added to the `autocad` entry, such as an
 `env` block. The installer saves a copy of each file before changing it. It won't rewrite a file that has comments in it;
