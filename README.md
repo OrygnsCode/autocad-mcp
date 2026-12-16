@@ -4,7 +4,7 @@
 
 **An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
-![Version](https://img.shields.io/badge/version-0.1.3%20Preview-0b7285)
+![Version](https://img.shields.io/badge/version-0.1.4%20Preview-0b7285)
 ![AutoCAD](https://img.shields.io/badge/AutoCAD-2026%20%7C%202027-c92a2a)
 ![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
@@ -91,7 +91,7 @@ The server is self-contained, so you don't need .NET installed for it.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.3-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+1. Download `autocad-mcp-0.1.4-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
    open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
    release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
@@ -193,6 +193,10 @@ Or add it to Claude Code yourself, from Command Prompt:
 claude mcp add --scope user autocad -- cmd.exe /d /c "%USERPROFILE%\.mcp-servers\autocad-mcp\run.cmd"
 ```
 
+The server stops when the client that started it ends, even when the client was closed without shutting it down. If your
+client starts it through a launcher that exits straight away, set `AUTOCAD_MCP_EXIT_WITH_CLIENT=off` in the entry's `env`
+block.
+
 ## Safety
 
 > [!WARNING]
@@ -208,7 +212,7 @@ Two switches change how writes work. They can be used together:
 | Start the server with | What happens |
 |---|---|
 | `--read-only` or `AUTOCAD_MCP_READ_ONLY=1` | Every write is refused, and the 14 tools that only write are not offered. Reading works as normal. |
-| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows exactly what the write would do, and an approval covers that one call only. |
+| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows the call with its arguments, the project and drawing it would change, and anything else it does. An approval covers that one call only, and lapses after 30 minutes. |
 
 The agent shows you the held write and asks; when you agree, it records the approval with `p3d_approve`. That approval
 is only yours if your AI client asks you before it runs `p3d_approve`, so keep that tool on "ask every time" (Allow once
@@ -265,8 +269,10 @@ parameter is in the [tool reference](docs/TOOLS.md).
   the crash closes AutoCAD itself: Plant 2026 does not catch it, where 2027 does. Save your drawings before producing
   isometrics there.
 - **AutoCAD sometimes shows "Unhandled exception has occurred in a component in your application"** (Object reference
-  not set to an instance of an object), most often just after a drawing closes. Click **Continue**. Until someone does,
-  AutoCAD can't take tool calls; they time out and name the box, so your agent can ask you to answer it.
+  not set to an instance of an object), most often just after a drawing closes. Click **Details**: if it mentions
+  CommandEditor, this is a known AutoCAD timing issue, and **Continue** is safe and loses nothing. If it names something
+  else, it isn't one we know. Until someone answers the box, AutoCAD can't take tool calls; they time out and name the
+  box, so your agent can ask you to answer it.
 - **A plot that switches layouts leaves the drawing marked as changed.** `acad_plot` has to make the layout it plots
   current and then puts yours back, and AutoCAD counts that as a change, so closing the drawing asks to save. Nothing in
   it changed; the plot's result says so (`unsavedAfter`).

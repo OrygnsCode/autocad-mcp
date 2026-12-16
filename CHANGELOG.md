@@ -6,6 +6,98 @@ behaves.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-16
+
+### Added
+
+- Edits that apply only part of what was asked now say so in the result, beside the list of what was refused:
+  `p3d_asset` `set_properties`, `place_equipment` and `modify_equipment`, and `p3d_tag` `set` answer `allApplied` and a
+  `partialNote`; `p3d_asset` `place` and `p3d_line` `draw` with properties answer `propertiesNote`. For equipment a
+  modify whose update Plant did not complete also counts, and a length Plant's converter rewrites (3'-6" stored as 42)
+  does not: `place_equipment` now lists it under `convertedOnWrite`, as `modify_equipment` did.
+- `acad_session` action `known_issues`: what we know can go wrong in AutoCAD and Plant 3D around this server, what we
+  believe each one is and how sure we are, and what to do, so your agent can explain it when you report something odd.
+  It answers with no AutoCAD attached. When a dialog on that list holds AutoCAD, such as its "Unhandled exception" box, a
+  call that times out behind it now names the box and says how to tell whether it is the known one.
+
+### Changed
+
+- Three tool titles now say what the tools cover, since clients show the title while a call runs: `p3d_connect` "Connect,
+  disconnect or read joints and links" (3D joints, supports and its read actions, not only P&ID links), `p3d_steel` "Place or
+  edit structural steel" and `p3d_trace` "Trace connectivity in a P&ID or 3D model".
+- `p3d_line` `draw` refuses, before drawing anything, while another open P&ID drawing of the same project has unsaved
+  changes. A line draw always saves, and that save also wrote the other drawing's unsaved rows into the project while
+  its drawing file stayed unsaved, so closing it without saving later left those rows behind. The refusal names the
+  drawings and how to save or discard them. A drawing that was only zoomed or panned does not count.
+
+### Fixed
+
+- `p3d_undo` with `verify` did not bring back an inline valve or fitting whose delete had been saved. Its first step only undid the
+  save, and it stopped there, answered that the delete "had already been reversed" and suggested reopening the drawing, which
+  loses the part for good. It now goes on until the part is back with its joints, and lists any part Plant deleted along with it
+  that is still missing (`rowsStillGone`). After a saved `p3d_pipe_merge` it said reversed with the second pipe still out; fixed too. On an earlier version, call `p3d_undo` once more instead of reopening.
+- A verified undo that takes back something done after the change it was asked for, such as a pipe drawn by hand, now says so and
+  stops (`reachedAnotherChange`). It read that as nothing undone and took another step.
+- `p3d_asset` `place_support` with no part named (`rowId` 0) answered that the support held nothing, also when Plant had joined it
+  to a pipe the view showed at that point. It now names what the support was joined to.
+- `p3d_pipe` `from_connection_point` could not make a leg straight up or down: every such route was refused after Plant had run and
+  been undone. A leg that goes across and up at once is now refused before Plant runs, as `from_nozzle` refuses it.
+- With `--require-approval`, other changes, and opening another drawing or project, now wait while an approved call runs
+  (`ACAD.APPROVED_CALL_RUNNING`). One sent at the same moment could put the call's later steps in another drawing.
+- A pipe support placed where the view showed its pipe left an extra open port on the pipe, which Plant's validation lists as
+  "Unconnected port". Plant joins such a support by itself as it is placed, and `p3d_asset` `place_support` then joined it
+  again. Plant's own join is now kept.
+- `p3d_pipe` `run` did not say so when Plant merged the new run with the pipe it continued in a straight line: Plant does this
+  after the call, one of the two rows is gone, and the answer still said two pipes joined to nothing. It now reads both back
+  and answers `merged`: the row that is left, the one that is gone, and the pipe's real ends.
+- `p3d_ortho` `update` could stop early without saying so: at the first view Plant skipped as current, or whose 3D drawing was
+  missing, the views after it were left as they were. Plant also logged "Failed to update" for views it had redrawn. Every
+  view is now reached, and `viewResults` says what became of each: updated, already current, a model missing, or nothing
+  drawn. A view name the sheet does not have is refused; one that differed only in case used to be passed over silently.
+- With `--require-approval`, one approval now covers the whole tool call it was given for. Each request the server made
+  inside a call used to need its own: an approved `p3d_undo` of several changes stopped after the first, and one line-to-pipe
+  asked seven more times.
+- An approval is now bound to the project and drawing it was given in and to the content of any file the call names, and lapses
+  after 30 minutes. It was bound to the arguments alone, so a delete approved on a copy of a project also passed on the
+  original, where row ids match, and a workbook could change between the approval and the import.
+- The refusal shows more of what is being approved: the project and drawing, values up to 1,200 characters (60 before) with
+  what is cut counted, the arguments left empty, which changes an undo takes back, and that a line draw saves the drawing
+  even with `save` false.
+- `p3d_connect` `parts` could crash AutoCAD when one end was a dynamic port, the kind Plant makes on a pipe where a support
+  or branch attaches (seen with a support's S1 named against a pipe's D2). It now refuses a dynamic port before reading it,
+  and reads only the properties a port has. Joints at ordinary ports, nozzles and olet taps are unchanged.
+- Off-page connectors of a class other than OffPageConnector, such as Plant's UtilityConnector or a project's own class
+  under Connectors, counted as zero in `p3d_trace` `crossings`, were never reported by `p3d_validate`, and were refused
+  by `p3d_connect` `offpage`. They are now counted and paired, and an unpaired one is a `dangling_connector` error, as
+  Plant's own validation reports it.
+- `p3d_validate` `check` with scope `active_drawing` checked every line group in the project, so other sheets' groups
+  were reported beside the open sheet's findings. It now checks the groups with a line on that sheet and says which it
+  checked (`lineGroupScope`). A line number two groups share is reported on the group that took it, not on whichever
+  group was read first.
+- `p3d_line` `draw` with `autoConnect`, ending on a nozzle already placed on equipment, added a second nozzle on the same
+  spot: Plant makes a nozzle at every line end it connects to equipment. The draw now takes out the one it made there and
+  keeps the placed nozzle, joined to the line as `p3d_connect` `line_to_asset` joins it; an end on bare equipment still
+  gets its nozzle. The result lists what was taken out (`duplicateNozzlesRemoved`).
+- A dimension `place_equipment` or `modify_equipment` refused (text in a length, for one) was still left in the
+  equipment, which was then built from it. The equipment now keeps the value it had.
+- `p3d_pipe_split`'s description named a `p3d_get` option that does not exist; it now says `p3d_get` shows both ports.
+- An AI client closed without shutting the server down (a closed VS Code window, a crash, a forced reload) could leave
+  the server running with nothing to answer. It now stops when the client that started it ends, after letting a call in
+  progress finish, for up to a minute. `AUTOCAD_MCP_EXIT_WITH_CLIENT=off` keeps it running, for a client that starts it
+  through a launcher which exits straight away.
+- AutoCAD could put up an "Unhandled exception has occurred ... Object reference not set to an instance of an object"
+  box while the server was working, raised in AutoCAD's own command line code during its idle processing. The plugin no
+  longer runs its work inside AutoCAD's idle event. In the test that raised the box in 7 of 12 runs on 0.1.3, it came up
+  in none of 12.
+- `p3d_pipe_split` could come back as one pipe by the next call: Plant merges two straight pipes it finds touching end
+  to end with nothing between them, and at some places it did that to the two halves as soon as the split finished.
+  The halves are now joined in the same call by the joint the spec gives two pipe ends (a butt weld for plain-end
+  pipe), so they stay two pipes, and the result says whether the split held (`splitHeld`). One `p3d_undo` with
+  `verify` true takes the whole split back, the joint included.
+- `p3d_asset` `move` placed a pipe at the target plus its own coordinates, not at the target, and answered that it had
+  not moved: a pipe's position was read as the drawing origin, which `p3d_get` also reported. A pipe now moves with its
+  start point to the point given, `p3d_get` reports that point as its position, and `rotate` refuses a pipe.
+
 ## [0.1.3] - 2026-12-10
 
 ### Added
@@ -270,6 +362,7 @@ First public release, as a preview.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 
+[0.1.4]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.4
 [0.1.3]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.3
 [0.1.2]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.2
 [0.1.1]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.1
