@@ -256,6 +256,8 @@ parameter is in the [tool reference](docs/TOOLS.md).
   assets and 3D line group without one.
 - **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
   `acad_session` lists them and lets you pick.
+- **Save your drawings before a project is opened.** Opening a project that is already open can drop the project data of
+  parts you haven't saved. 0.1.5 fixes this.
 - **AutoCAD and your AI client need the same rights.** If AutoCAD runs as administrator and the client doesn't, Windows
   keeps the two apart and the tools can't reach AutoCAD. Start AutoCAD normally; `verify.cmd` and the tools say so when
   this is the cause.
