@@ -31,8 +31,9 @@ rights. This agreement grants no rights to Orygn's names, logos or trademarks.
 
 ## 4. Your data and your projects
 
-The Software runs on your computer and sends nothing to Orygn. It reads and changes the AutoCAD projects you point it at, at
-the direction of the AI client you connect to it. You choose that client and the AI model behind it; Orygn does not control
+The Software runs on your computer. It sends Orygn nothing from your drawings or projects; the anonymous usage stats, and how
+to turn them off, are in the README. It reads and changes the AutoCAD projects you point it at, at the direction of the AI
+client you connect to it. You choose that client and the AI model behind it; Orygn does not control
 what they decide to do, and how carefully they work depends on them. You are responsible for your projects, for keeping
 copies of them, and for reviewing what the Software changes. Use the read-only and approval settings described in the
 documentation where a change must not happen unreviewed.
