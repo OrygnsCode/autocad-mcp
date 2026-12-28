@@ -6,6 +6,87 @@ behaves.
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-28
+
+### Added
+
+- A new installer for `install.cmd` and `npx @orygn/autocad-mcp install`. Choose which AI apps to set up and what the AI can do in your drawings (Full access, Ask first or
+  Read only), see what it will install, and let it run. An update keeps what you had. `verify.cmd` and `uninstall.cmd` have the same look.
+- `install.cmd -RequireApproval`, `-ReadOnly` and `-FullAccess` (`--require-approval`, `--read-only`, `--full-access` with npx) set every AI app to that mode.
+- `p3d_validate` `clash` can check one line or a few parts against what is around them, and takes a clearance: parts nearer than it are listed with the gap (`clashJson`).
+- `p3d_get` gives a steel plate's or grating's outline, thickness and rounded corners (AutoCAD Plant 3D 2027).
+- `p3d_pipe` `path` says whether the parts it made join end to end, and where not, between which ports and how far apart.
+- `p3d_validate` `pid_3d` gives both rows of a mismatch, and for a type mismatch the class on each side and the rule behind it.
+- `p3d_ortho` `update` says which views Plant did not redraw, with Plant's reason where it gives one.
+
+### Changed
+
+- `p3d_undo` with `verify` tells your changes from its own. One call takes back at most one undo step of yours, names it with its command, and stops there. It also names settings that
+  went back, and rows an undo left in the project data.
+- An undo is refused, with what to do instead, where it could take back the wrong thing or harm the drawing: when nothing of its own is left, after the drawing was closed and
+  reopened, with an undo group open, past a project that was loaded again, or past a part swap that lost a joint.
+- A change is refused where it would land in the wrong place: with a drawing in front that is not the project's, with a paper space layout in front for new 3D parts, or in a copied
+  project that would reach into the original's files. A copy of a project shared in Autodesk's cloud is the shared project itself.
+- `p3d_delete`, and `p3d_asset` `move`, `rotate` and `modify_equipment`, refuse a 3D nozzle's row, which stands for the whole equipment. `p3d_nozzle` takes off or changes one nozzle.
+- In a project shared in Autodesk's cloud or kept in a Vault, settings, specs, templates, folders, break points, and moving, renaming or removing drawings are left to Project Setup and
+  Project Manager. A server started with `--read-only` does not check drawings out.
+- Answers say what else a call deletes or writes over, and which of your other open drawings still need a save.
+- `p3d_drawing` `register`, and `create` from a drawing, take a 3D drawing only in units that fit the project, as Project Manager does.
+- `p3d_get` gives positions as Plant has them, no longer rounded, which could miss a pipe's axis.
+- `p3d_pipe` `path` and `convert` without a line group make a line of their own and no longer use the one set in Plant's ribbon.
+- In a metric project `p3d_steel` leaves the ladder, railing, stair and footing settings to Plant's own commands.
+- `acad_modify` `copy` leaves Plant 3D objects to AutoCAD's own COPY, which gives the copy its data.
+
+### Fixed
+
+- `p3d_steel` `place_member` and `modify_member` take a section in any letters, `W12X26` for `W12x26`. Before, one written otherwise than in Plant's catalogue kept its name and was drawn with the outline of other steel, whichever Plant had handled last.
+  Look for members whose Size differs in a letter from the one `p3d_catalog` lists (`W12X26` for `W12x26`, or `W16x45`, which is `W16X45` there), and set their section again with `modify_member`. Do the same for one whose
+  shape type was given in other letters, which its Size does not show.
+- `p3d_steel` `edit` refuses a member whose section Plant does not find in its lists, one from another catalogue or one written in other letters, and names the call that changes it. Plant's Edit Member dialog makes it another
+  section, by hand too.
+  Look at such members that were edited with an earlier version.
+- `p3d_steel` `edit` keeps a member's material. Plant's Edit Member dialog takes off one that is not in its list, A992 for instance, and the next edit puts A242 in its place; by hand it does the same.
+  Check the material of steel members that were edited with `p3d_steel` `edit` in an earlier version.
+- `p3d_asset` `set_properties`, `p3d_bulk`, an imported sheet and `p3d_tag` `set` no longer take a steel member's material or end points, which Plant keeps on the member itself. Before, such a value showed in the project's
+  data and not in the steel file, and the member's next change removed it. The answer names the call that changes the member.
+- `p3d_validate` `clash` measures depth from the parts' bodies and finds overlaps it took for contacts. Run it again on models checked with an earlier version.
+- A pipe that the assistant cuts a valve or fitting into is listed at the length it has, so bills of materials count it right. AutoCAD's `AUDIT`, answered Yes, and a save correct a drawing from before, and a pipe cut by hand.
+- Opening a project that is already open leaves it as it is, so unsaved work in its drawings keeps its project data.
+- A drawing AutoCAD was started with, by a double click for instance, is put right for undo by `p3d_project` `open`; until then
+  a change there can be refused.
+- Equipment stays whole when a nozzle was taken off and the drawing closed without saving. An equipment edit that breaks a joint names it and is not saved until you decide.
+- A preview, or a change order that a part refused, puts back what the parts held before the call, unsaved edits included, and a preview on a P&ID line leaves its valves alone.
+- A verified undo of a saved symbol move or turn, or of a line straightened or reversed, is saved too. An undo after a change that has no undo step says how to put that change back.
+- Two calls or two AI apps at once no longer get each other's results, and a command waits its turn. A change goes out once, also when the connection drops. A cancelled call that
+  has not started does not run later.
+- A pipe, part or support asked of the assistant no longer starts Plant's Route Pipe by itself while "Show all line numbers" is ticked in the ribbon's Line Number list. The rest of such a call waited until somebody
+  pressed Esc.
+- A long call is waited for, and one that runs out of time says whether the work goes on.
+- Projects in Autodesk's cloud open signed in when AutoCAD is, and up to date, and `p3d_drawing` `open` checks a drawing out before it is changed. If you changed a drawing of such a
+  project with 0.1.4, copy the project's folder before you open it with this version: those changes may be on that computer only, and opening the project, or a check-out, brings the shared version.
+  Do not open that copy as a project while you are signed in: it is brought to the shared version too.
+- `p3d_steel` finds sections whose standard shares its names with another (CISC W310x39), and places channels and offset members where asked.
+- `p3d_pipe` `placeholder` and `custom_part` say when Plant cut the part into a pipe, and work before Plant's own Custom Parts command has run.
+- `p3d_bulk` takes 5.50 for 5.5 and refuses a `.csv` that Plant would misread, with how to save it.
+- `p3d_iso` puts an insulation symbol only where the isometric prints it. `p3d_catalog` lists plate thicknesses on 2026.
+- `p3d_connect`, `p3d_asset` `move` and `p3d_delete` report joins and lost links on P&ID lines as they are.
+- A redo holds for a minute and goes on step by step. Nozzle tags stay right through undo, redo and a close without saving.
+- `p3d_pipe`, `p3d_pipe_split` and `p3d_steel` `place_grid` take and draw sizes in the project's own units in metric and mixed metric projects. Check the drawn size of pipe and grids made in one with an earlier version.
+- `p3d_pipe` `path` and `convert` check the size against the spec first, and list the sizes it has.
+- `p3d_report` `steel_sdnf` gives plates and gratings that lie flat their real size and place, and beams set by their top their real length, which Plant's own export gets wrong. Its answer names what else to compare with the drawing. Export again what you made with an earlier version.
+- Hints and advice that named the wrong next step are corrected.
+- In a project shared in Autodesk's cloud, reading a drawing no longer adds steps to AutoCAD's undo list.
+- The installer copes with `&`, `^` and parentheses in the Windows profile's name, puts an app's old entry back if the new one fails, and leaves a settings file alone that it cannot
+  read safely.
+- A save to a drawing whose file became read-only while it was open is refused with the reason. AutoCAD used to stop on a message box, with the project data saved and the drawing not.
+- `p3d_steel` `modify_member` moves the end you name, also on a member that was moved, copied or turned after it was drawn. `trim`, `extend` and `restore` tell you what to do first on such a member.
+- `p3d_isometric` `pcf` leaves sheets alone that the project has registered, and in a copied project the original's.
+
+### Security
+
+- Installing and uninstalling ask Windows for administrator rights once. In 0.1.4 and earlier, a program already running under your account could have used that moment to get those
+  rights for itself. An installed copy is not affected, and an install with `-PerUser` never asked. Update or remove an earlier version with this release's `install.cmd` or `uninstall.cmd`, not its own. Compare the zip with the SHA-256 its release lists.
+
 ## [0.1.4] - 2026-12-16
 
 ### Added
@@ -362,6 +443,7 @@ First public release, as a preview.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 
+[0.1.5]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.5
 [0.1.4]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.4
 [0.1.3]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.3
 [0.1.2]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.2

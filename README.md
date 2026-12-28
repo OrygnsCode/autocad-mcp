@@ -4,7 +4,7 @@
 
 **An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
-![Version](https://img.shields.io/badge/version-0.1.4%20Preview-0b7285)
+![Version](https://img.shields.io/badge/version-0.1.5%20Preview-0b7285)
 ![AutoCAD](https://img.shields.io/badge/AutoCAD-2026%20%7C%202027-c92a2a)
 ![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
@@ -20,8 +20,8 @@
 autocad-mcp runs inside AutoCAD and works through each toolset's own API, so an agent reaches the engineering data a
 toolset keeps, not just the geometry on screen.
 
-**AutoCAD Plant 3D, 2026 and 2027, is the first toolset it supports, and it goes deep.** More of AutoCAD's toolsets, such as
-Electrical and Mechanical, are planned.
+**AutoCAD Plant 3D, 2026 and 2027, is the first toolset it supports, and it goes deep.** More of AutoCAD's specialized
+toolsets are planned.
 
 It is not a remote control for drawing lines. In Plant 3D a valve on a P&ID is a row in the project database, the line it
 sits on is another row, and the connection between them is a third. autocad-mcp works at that level: equipment, valves,
@@ -50,7 +50,7 @@ Unit 100, built by Claude through autocad-mcp from an empty project. Every reque
   again, as the Specs and Catalogs Editor does. Valve bodies come in with their actuators, so a spec can carry real
   control valves.
 - **Equipment and steel**: place parametric equipment, import Inventor equipment packages, turn plain solids into
-  equipment; place members, plates, grating, stairs, ladders and railings, and cut, trim, mitre and extend them.
+  equipment; place members, stairs, ladders and railings, and on Plant 3D 2027 plates and grating, and cut, trim, mitre and extend them.
 - **Isometrics**: produce registered isometrics and their bills of materials by line number, quick isos and DWF sets, and
   set up what goes on the sheet: messages, reference dimensions, title block, tables, themes.
 - **Orthographics**: create, edit and regenerate views, annotate them, place bills of materials, and trace a graphic back
@@ -91,18 +91,20 @@ The server is self-contained, so you don't need .NET installed for it.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.4-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+1. Download `autocad-mcp-0.1.5-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
    open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
-   release isn't code-signed yet: choose **Run**. It then asks once for administrator rights, naming Windows PowerShell,
-   which runs the plugin step. The installer puts the plugin into AutoCAD's trusted plugin folder, installs the server,
-   and offers to add it to each AI client it finds.
+   release isn't code-signed yet: choose **Run**. The installer asks two things: which AI apps to set up, and what the AI
+   can do in your drawings. That is **Full access** unless you pick **Ask first** or **Read only** (see [Safety](#safety)).
+   It then shows what it will install, and **Enter** starts it. Windows asks once for administrator rights, naming
+   Windows PowerShell, which runs the plugin step.
 3. Start AutoCAD Plant 3D, then double-click `verify.cmd` in the same folder. It checks that AutoCAD loaded the plugin
    and that the server can reach it.
-4. Restart your AI client and ask it to call `acad_session`.
+4. Restart your AI client and ask it to call `acad_session`. Claude Desktop keeps running in the system tray when you
+   close its window, so quit it from there.
 
-To remove everything, close AutoCAD and double-click `uninstall.cmd`: the plugin, the server, and this install's entry
-in each AI client.
+To remove it, close AutoCAD and double-click `uninstall.cmd`: the plugin, the server, and this install's entry in each AI
+client. Its logs stay in `%LOCALAPPDATA%\autocad-mcp`; delete that folder if you like.
 
 The plugin goes into `%PROGRAMFILES%\Autodesk\ApplicationPlugins`, the one plugin folder AutoCAD trusts without a digital
 signature, so that step needs administrator rights. The server and your client settings stay in your own profile.
@@ -112,14 +114,20 @@ about the plugin at every start until you choose **Always Load**.
 Without a signature, your browser may also warn about the download. Each release lists its SHA-256 checksum, and the zip
 includes `SHA256SUMS.txt` for every file inside it.
 
+Releases aren't code-signed yet. If your company only allows signed software on workstations, [let us know](../../issues/new/choose):
+signing is planned, and requests from engineering teams move it up the list.
+
 From a terminal in that folder (right-click inside it and choose **Open in Terminal**), `install.cmd` also takes these:
 
 | Run | What it does |
 |---|---|
-| `.\install.cmd -Register` | Only adds the server to the AI clients found now, with no administrator prompt. Use it after installing a new client. |
-| `.\install.cmd -NoRegister` | Installs without touching any client's settings, and prints the entry to add yourself. |
-| `.\install.cmd -Yes` | Adds the server to every client found without asking. |
-| `.\install.cmd -PerUser` | Installs the plugin for you only, with no administrator prompt (see above). |
+| `.\install.cmd -Register` | Only adds the server to the AI clients found now, with no administrator prompt. Use it after installing a new client, which gets full access unless you add `-ReadOnly` or `-RequireApproval`. |
+| `.\install.cmd -NoRegister` | Installs without touching any client's settings, and saves the entry for you to add. |
+| `.\install.cmd -Yes` | Installs without asking anything, for every client found; an update, for the ones already set up. |
+| `.\install.cmd -PerUser` | Installs the plugin for you only, with no administrator prompt (see above). Where it is installed for everyone, uninstall that first. |
+| `.\install.cmd -FullAccess` | Sets up every client with writes on, as a first install does. It takes the two below back. |
+| `.\install.cmd -RequireApproval` | Sets up every client so each write waits for your approval (see [Safety](#safety)). |
+| `.\install.cmd -ReadOnly` | Sets up every client so every write is refused (see [Safety](#safety)). |
 | `.\install.cmd -Verify` | The same check as `verify.cmd`. |
 | `.\install.cmd -Uninstall` | The same as `uninstall.cmd`. |
 
@@ -132,8 +140,8 @@ npx @orygn/autocad-mcp install
 ```
 
 Then start AutoCAD Plant 3D and run `npx @orygn/autocad-mcp verify`. `npx @orygn/autocad-mcp uninstall` removes it,
-`register` adds it to AI clients installed later, and `--per-user`, `--yes` and `--no-register` work like the switches
-above.
+`register` adds it to AI clients installed later, and `--per-user`, `--yes`, `--no-register`, `--full-access`,
+`--require-approval` and `--read-only` work like the switches above.
 
 ### Updates
 
@@ -155,7 +163,7 @@ the report to the server's log instead, so you can see what would be sent.
 
 ## Connect your AI client
 
-`install.cmd` looks for these clients and asks before adding the server to each one:
+`install.cmd` looks for these clients and sets up every one it finds, except those you untick:
 
 | Client | Where the entry goes |
 |---|---|
@@ -167,12 +175,13 @@ the report to the server's log instead, so you can see what would be sent.
 | ChatGPT / Codex | `%USERPROFILE%\.codex\config.toml` (or `CODEX_HOME`), its `[mcp_servers.autocad]` table |
 
 Everything else in those files is kept: your other servers, and anything you've added to the `autocad` entry, such as an
-`env` block. The installer saves a copy of each file before changing it. It won't rewrite a file that has comments in it;
-it prints the entry for you to add instead.
+`env` block. The installer saves a copy of each file before changing it, and of the entry Claude Code replaces itself. It
+won't rewrite a file that has comments in it or isn't saved as UTF-8; it gives you the entry to add instead.
 
 Restart the client afterwards. Claude Desktop keeps running in the system tray when its window is closed, so quit it from
-there. If Claude Desktop has never been opened, open it once, quit it, then run `install.cmd` again. A client already set
-up isn't asked about again.
+there. If Claude Desktop has never been opened, open it once, quit it, then run
+`install.cmd` again: it names a client without the entry, and **C** adds it. The clients already set up are updated and keep
+how each one handles changes.
 
 For any other MCP client, add this entry to its configuration:
 
@@ -190,7 +199,7 @@ For any other MCP client, add this entry to its configuration:
 Or add it to Claude Code yourself, from Command Prompt:
 
 ```
-claude mcp add --scope user autocad -- cmd.exe /d /c "%USERPROFILE%\.mcp-servers\autocad-mcp\run.cmd"
+claude mcp add --scope user autocad -- cmd.exe /d /c "%USERPROFILE%\.mcp-servers\autocad-mcp\run.cmd" --tool-group all
 ```
 
 The server stops when the client that started it ends, even when the client was closed without shutting it down. If your
@@ -201,11 +210,17 @@ block.
 
 > [!WARNING]
 > **Writes are on by default, and this changes real project data.** Work on a copy of any project that matters, the same
-> way you would trial any automation before running it on production drawings.
+> way you would trial any automation before running it on production drawings. That does not work for a project shared in
+> Autodesk's cloud or with its data on SQL Server: a copy of its folder is still the live project.
 
 The server tells the agent to name the project it changes, with its first change at the latest. Autodesk's shipped sample
-projects are never written to. The AI model you connect decides what to do, so check what it changes before relying on it,
-as you would anyone's work.
+projects are never written to; to try it on one, copy the project's folder somewhere else and open the copy.
+
+Open a copy as a project first, and its drawings after that. If a drawing of the copy is already open when Plant 3D loads
+the original, as after a double-click, Plant 3D takes it for the original's, and saving it changes the original project's
+data.
+
+The AI model you connect decides what to do, so check what it changes before relying on it, as you would anyone's work.
 
 Two switches change how writes work. They can be used together:
 
@@ -215,11 +230,23 @@ Two switches change how writes work. They can be used together:
 | `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows the call with its arguments, the project and drawing it would change, and anything else it does. An approval covers that one call only, and lapses after 30 minutes. |
 
 The agent shows you the held write and asks; when you agree, it records the approval with `p3d_approve`. That approval
-is only yours if your AI client asks you before it runs `p3d_approve`, so keep that tool on "ask every time" (Allow once
-in Claude Desktop's Manual permission mode). A client set to allow it automatically lets the agent approve its own writes.
+is only yours if your AI client asks you before it runs `p3d_approve`, so keep that tool on "ask every time": in
+Claude Desktop's Manual permission mode that is Allow once, and in any client it means not letting `p3d_approve` run
+without asking and not using a mode that allows every tool. Otherwise the agent can approve its own writes.
 
-To use one, add it to `args` after the launcher path, or put the variable in an `env` block in the same entry. Running
-`install.cmd` again keeps both.
+The installer calls them **Read only** and **Ask first**. To set one without being asked, `install.cmd -ReadOnly` or
+`-RequireApproval` (`npx @orygn/autocad-mcp install --read-only` or `--require-approval`) writes it into every AI client
+entry the installer sets up. You can also add it to
+`args` after the launcher path, or put the variable in an `env` block in the same entry. Installing again keeps either.
+
+**Projects shared in Autodesk's cloud.** Sign in to Autodesk in AutoCAD first. Opening the project brings your
+computer's copy of it up to date, in read-only mode too. Opening a drawing to change it checks it out to you, so
+nobody else can edit it until it is closed, and each save goes to the shared project, as it does when you work in
+Project Manager. In read-only mode a drawing opens for reading and is not checked out. Project settings, specs,
+isometric break points, and moving, renaming or removing drawings and folders are left to Project Setup and Project
+Manager there. The assistant does not break a pair of off-page connectors there: Plant 3D does not pass that on to the
+others. **A copy of the project's folder is still the shared project:** opened while you are signed in, it is brought up
+to date with the server, and what is saved in it goes to everybody. Plant 3D makes these connections, not autocad-mcp.
 
 ## Tools
 
@@ -229,10 +256,11 @@ you connect. Claude Desktop and Claude Code look tools up only when they need th
 all 40. To choose the groups yourself, put `AUTOCAD_MCP_TOOL_GROUPS` in the entry's `env` block: the installer then
 leaves that choice alone.
 
+```json
+"env": { "AUTOCAD_MCP_TOOL_GROUPS": "iso,pipe" }
 ```
-autocad-mcp --tool-group iso --tool-group pipe     # or AUTOCAD_MCP_TOOL_GROUPS=iso,pipe
-autocad-mcp --tool-group all                       # all 40
-```
+
+`all` turns on all 40. The same choice can go in `args`, after the launcher's path: `"--tool-group", "iso", "--tool-group", "pipe"`.
 
 | Group | Adds |
 |---|---|
@@ -250,14 +278,9 @@ parameter is in the [tool reference](docs/TOOLS.md).
 
 - **AutoCAD Plant 3D 2026 and 2027 on Windows only.** Plant 3D 2025 isn't supported yet. If a project ties you to an
   earlier version, [open an issue](../../issues/new/choose) and say which one; that tells us where to look next.
-- **Plant 3D 2026 has less to work with than 2027.** Its API has no steel plates, gratings or footings, no export of the
-  validation summary and no option to put a line's isometric sheets into one drawing; the tools say so when you ask for one
-  of these on 2026. Its P&ID Line List counts no modelled percentage, so on 2026 the line list shows each line's segments,
-  assets and 3D line group without one.
-- **One AutoCAD at a time.** The server drives the AutoCAD running on the same machine. With more than one open,
-  `acad_session` lists them and lets you pick.
-- **Save your drawings before a project is opened.** Opening a project that is already open can drop the project data of
-  parts you haven't saved. 0.1.5 fixes this.
+- **Some things need Plant 3D 2027.** On 2026 the tools can't work with steel plates, gratings and footings, export the
+  validation summary, or put a line's isometric sheets into one drawing, and the P&ID line list has no modelled
+  percentage. They say so when you ask for one of these.
 - **AutoCAD and your AI client need the same rights.** If AutoCAD runs as administrator and the client doesn't, Windows
   keeps the two apart and the tools can't reach AutoCAD. Start AutoCAD normally; `verify.cmd` and the tools say so when
   this is the cause.
@@ -265,22 +288,23 @@ parameter is in the [tool reference](docs/TOOLS.md).
   what it left out. [COVERAGE.md](docs/COVERAGE.md) lists them command by command. In routing, for example, pipe bends
   drawn point by point, branch fittings picked from the spec's branch table, cutback elbows and size changes along a run
   are still to come.
-- **Plant's isometric server sometimes crashes**, most often while it draws reference dimensions. That is a fault in Plant
-  3D itself. Plant never finishes that run; `p3d_isometric` ends it right away, says it ended abnormally, and tells you to
-  produce the line again, which works. Restart AutoCAD before producing more isometrics after a crash. On Plant 3D 2026
-  the crash closes AutoCAD itself: Plant 2026 does not catch it, where 2027 does. Save your drawings before producing
-  isometrics there.
-- **AutoCAD sometimes shows "Unhandled exception has occurred in a component in your application"** (Object reference
-  not set to an instance of an object), most often just after a drawing closes. Click **Details**: if it mentions
-  CommandEditor, this is a known AutoCAD timing issue, and **Continue** is safe and loses nothing. If it names something
-  else, it isn't one we know. Until someone answers the box, AutoCAD can't take tool calls; they time out and name the
-  box, so your agent can ask you to answer it.
-- **A plot that switches layouts leaves the drawing marked as changed.** `acad_plot` has to make the layout it plots
-  current and then puts yours back, and AutoCAD counts that as a change, so closing the drawing asks to save. Nothing in
-  it changed; the plot's result says so (`unsavedAfter`).
-- **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
-  through the tools for the Support class, can leave the tags reading `?`. Putting the whole tag in the support's Number
-  works.
+- **An isometric run can stop part way.** Make that isometric again, then restart AutoCAD before you make others. On Plant
+  3D 2026 AutoCAD closes when it happens, so save your drawings before you make isometrics there. Make them in one Plant
+  3D session at a time: a run in one session can stop a run in another.
+- **Isometrics while another drawing has the model attached.** After a 3D model was changed and closed, or its isometric
+  break points were set or cleared, close every open drawing that has that model attached, and open those drawings again
+  before you make the isometric or a PCF. Otherwise they show the line as it was, without a warning.
+- **A bill of materials can count too much pipe.** Where a valve or fitting was cut into a pipe by hand, or
+  with an earlier version, tables and reports can still have the pipe at its first length. Isometrics show the right
+  lengths, and what the assistant cuts now is put right. To correct a drawing, open it, run AutoCAD's AUDIT, answer Yes to
+  fixing errors, and save.
+- **Save your other open drawings too.** When the assistant saves, project data of your other open drawings of the
+  same kind is saved with it. The answer names them; save them before you close them.
+- **Starting AutoCAD by double-clicking a drawing.** Plant 3D may not record that drawing for undo then. The assistant
+  opens the project again first, which puts it right. If something is unsaved, save, close and open the drawing. In a copy
+  that isn't open as a project yet, close it without saving instead (see [Safety](#safety)).
+
+[Known issues](docs/KNOWN-ISSUES.md) has the smaller ones, each with what to do.
 
 ## Feedback and bug reports
 
