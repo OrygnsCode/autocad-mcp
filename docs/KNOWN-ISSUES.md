@@ -32,6 +32,8 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   The assistant can move such a part to its line.
 - **A spec written on a 3D part changes the word, not the part.** Asked for as a property, CS300 on a CS150 valve goes into
   the project's data, while the valve in the model stays the CS150 one. Ask the assistant to substitute the part instead.
+- **Steel ladders.** The assistant can place a steel ladder too far from its platform, or too close. Tell it how far
+  off the ladder should stand, and check it. Ladders that belong to a vessel's own platform aren't affected.
 - **Stair treads in an SDNF file.** Plant writes stair treads, and other plates that stand on their side, lower than they are
   in the drawing: a tread by half the stair's width. Compare them with the drawing before you pass the file on.
 - **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
