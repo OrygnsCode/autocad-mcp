@@ -1,7 +1,8 @@
 # Known issues
 
-What you may meet, and what to do about it. The assistant knows most of these and names one when it applies; if something
-looks odd, tell it what you see. Some of them happen in AutoCAD or Plant 3D on their own too.
+These are the problems we know about, and what to do about each one. Most happen only in the situation described. A few
+come and go, and some depend on which AI you use and how you ask. Some of them happen in AutoCAD or Plant 3D on their own
+too. Check what the assistant built before you rely on it, and if something looks wrong, tell us.
 
 What to know before you start is under [Limitations](../README.md#limitations) in the README.
 
@@ -33,7 +34,8 @@ What to know before you start is under [Limitations](../README.md#limitations) i
 - **A spec written on a 3D part changes the word, not the part.** Asked for as a property, CS300 on a CS150 valve goes into
   the project's data, while the valve in the model stays the CS150 one. Ask the assistant to substitute the part instead.
 - **Steel ladders.** The assistant can place a steel ladder too far from its platform, or too close. Tell it how far
-  off the ladder should stand, and check it. Ladders that belong to a vessel's own platform aren't affected.
+  off the ladder should stand, and check it. A ladder on a vessel's own platform can have the railing closed across it.
+  Check that a person can step off.
 - **Stair treads in an SDNF file.** Plant writes stair treads, and other plates that stand on their side, lower than they are
   in the drawing: a tread by half the stair's width. Compare them with the drawing before you pass the file on.
 - **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
