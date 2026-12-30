@@ -47,10 +47,16 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   Check that a person can step off.
 - **Railings on steel platforms.** The assistant places a railing along the points it is given, and doesn't leave an
   opening for a ladder or a stair by itself. Tell it where the openings go, and check that a person can step through.
-- **Changing a placed ladder or railing.** An edit to a placed ladder or railing, such as its rung spacing or width,
-  isn't always kept. It can be gone when the drawing is opened again, even though the assistant says it worked, because
-  Plant 3D's own Edit window doesn't always mark it as changed. Check it after you reopen the drawing, or place a new
-  one with the settings you want instead.
+- **Changing a placed ladder or railing.** An edit to a placed ladder or railing, such as its rung spacing or width, or
+  a grating's pattern, isn't always kept. It can be gone when the drawing is opened again, even though the assistant
+  says it worked, because Plant 3D's own Edit window doesn't always mark it as changed. Check it after you reopen the
+  drawing, or place a new one with the settings you want instead.
+- **Changing the thickness of a plate or grating.** On Plant 3D 2027, a steel plate or grating can move up or down when
+  you change its thickness in a drawing that was closed since the plate was placed. Tell the assistant which side it
+  should be on (Down, Up or Center) in the same request as the thickness, and check its height afterwards. That also
+  puts back one that has already moved.
+- **Trimming a beam.** When you trim a beam or column to a plane without saying which end to remove, the wrong part can
+  be cut away. Tell the assistant which end goes, the start or the end, and check the beam afterwards.
 - **Pipe supports.** The assistant can place a support that holds the pipe but stands on nothing. Check that every
   support reaches steel, the ground or a vessel.
 - **Stair treads in an SDNF file.** Plant writes stair treads, and other plates that stand on their side, lower than they are
@@ -104,6 +110,9 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   save the drawing before you ask for the change, so you can close it without saving.
 - **Ctrl+Z after an undo by the assistant.** After the assistant has undone a change, your next Ctrl+Z may change nothing.
   Press it again.
+- **Undoing the split of a P&ID line.** After the assistant has split a P&ID line, the first Ctrl+Z can take back only a
+  change Plant 3D made to the new flow arrow. Press Ctrl+Z once more, or ask the assistant to undo the split: it takes
+  both back in one go.
 
 ## More than one AutoCAD
 
