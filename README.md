@@ -4,7 +4,7 @@
 
 **An MCP server that lets AI agents work in AutoCAD and its industry toolsets the way an engineer does.**
 
-![Version](https://img.shields.io/badge/version-0.1.5%20Preview-0b7285)
+![Version](https://img.shields.io/badge/version-0.1.6%20Preview-0b7285)
 ![AutoCAD](https://img.shields.io/badge/AutoCAD-2026%20%7C%202027-c92a2a)
 ![Toolsets](https://img.shields.io/badge/toolsets-Plant%203D-e8590c)
 ![Windows](https://img.shields.io/badge/platform-Windows%2011-1971c2)
@@ -91,7 +91,7 @@ The server is self-contained, so you don't need .NET installed for it.
 
 ## Install
 
-1. Download `autocad-mcp-0.1.5-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
+1. Download `autocad-mcp-0.1.6-win-x64.zip` from [Releases](../../releases). Right-click it, choose **Extract All**, and
    open the folder it creates.
 2. Close AutoCAD, then double-click `install.cmd`. Windows first says the publisher could not be verified, because the
    release isn't code-signed yet: choose **Run**. The installer asks two things: which AI apps to set up, and what the AI
@@ -222,12 +222,12 @@ data.
 
 The AI model you connect decides what to do, so check what it changes before relying on it, as you would anyone's work.
 
-Two switches change how writes work. They can be used together:
+Two switches change how writes work. With both, Read only wins and nothing is written:
 
 | Start the server with | What happens |
 |---|---|
 | `--read-only` or `AUTOCAD_MCP_READ_ONLY=1` | Every write is refused, and the 14 tools that only write are not offered. Reading works as normal. |
-| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows the call with its arguments, the project and drawing it would change, and anything else it does. An approval covers that one call only, and lapses after 30 minutes. |
+| `--require-approval` or `AUTOCAD_MCP_REQUIRE_APPROVAL=1` | Every write is refused until it is approved. The refusal shows the call with its arguments, the project and drawing it would change, and anything else it does. An approval covers that one call only, and lapses after 30 minutes. Opening from or exporting to another computer is asked once for each computer, and that yes holds until the server ends. |
 
 The agent shows you the held write and asks; when you agree, it records the approval with `p3d_approve`. That approval
 is only yours if your AI client asks you before it runs `p3d_approve`, so keep that tool on "ask every time": in

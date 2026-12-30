@@ -6,6 +6,30 @@ behaves.
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-29
+
+### Security
+
+- **Ask first** and **Read only** now cover files on other computers. Before, the assistant could send a report, an export or a plot to a computer you don't know, or open a project
+  from one, without asking you, and Windows could sign in there with your account. Ask first now asks you once for each computer. Read only writes nothing there, and names the
+  computer when it opens a project from one. This PC, your mapped drives and the server your open project is on need no question. Full access asks nothing, as before. Affects 0.1.0
+  to 0.1.5: update, and pick Ask first if you want to be asked.
+
+### Fixed
+
+- `p3d_asset` and `acad_modify` `move` keep the lines of P&ID equipment connected. Before, the lines at its nozzles lost their From or To in the project. Look for an empty From or
+  To at tanks, pumps and any other P&ID equipment that an earlier version moved, and join the line again with `p3d_connect` `line_to_asset`, first to the equipment and then to the nozzle.
+- `p3d_asset` `rotate` stops before it turns P&ID equipment with lines on it and names the nozzles and connections Plant removes. It turns it only when it is told to accept that.
+  `acad_modify` no longer turns or scales such equipment, or a P&ID line that ends at a reducer or a spec break. Change such
+  a line's route with `p3d_line`, or turn it yourself in AutoCAD and check the joint afterwards.
+- Equipment with one line, turned by exactly 180 degrees, stays in its place.
+- In a project on a network folder, a change to a part no longer puts back the older value of something a colleague has saved on it since.
+- `p3d_substitute` by part takes a part of an inch spec in a metric project, refuses a part that turns by another angle while both ends are joined, and says so when Plant agreed
+  and changed nothing.
+- After a size change that removed a pipe too short for its reducers, with a support or a branch on it, the answer says how to lay the pipe again.
+- `p3d_trace` places a valve where it is drawn on its line. On a line that had got a corner since its valve was put in, for instance because a pump was moved, a trace downstream
+  could miss the valve and one upstream could add it.
+
 ## [0.1.5] - 2026-12-28
 
 ### Added
@@ -443,6 +467,7 @@ First public release, as a preview.
 - The release isn't code-signed. Windows may warn about the download, and a per-user install (`-PerUser`) is asked about
   at every AutoCAD start until you choose "Always Load".
 
+[0.1.6]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.6
 [0.1.5]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.5
 [0.1.4]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.4
 [0.1.3]: https://github.com/OrygnsCode/autocad-mcp/releases/tag/v0.1.3

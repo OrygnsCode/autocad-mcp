@@ -15,6 +15,9 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   stop a run in another session. The assistant's own runs never do that, and when one of them is stopped it says that
   another program ended it. Make isometrics in one session at a time. On Plant 3D 2026 the AutoCAD whose run was stopped
   closes too, so save your drawings first.
+- **Isometrics of a line with a missing model.** If one of the line's 3D models is missing or can't be read, the
+  isometric is made without that part of the line and its material, and nothing says so. Check that all the line's
+  models open before you ask for the isometric.
 
 ## Modelling
 
@@ -23,6 +26,8 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   or cut it in by hand. For a pipe that runs along X, Y or Z, the coordinates `p3d_get` gives for its ends are exact
   enough as long as nothing is rounded; have your agent work the point out from those, with the spot in view. On a
   slanted pipe the point can miss even so, most of all far from the drawing's origin.
+- **Splitting a pipe where the spec has two schedules in that size.** One half can come out in the other schedule. Check
+  the schedule of both halves.
 - **A nozzle whose size shows two numbers**, such as 6"x8". The assistant can't start a pipe from it directly and says
   so. Ask it to lay a pipe of the nozzle's nominal size out from the nozzle first, and then to connect the two.
 - **After changing equipment, save or undo before you close the drawing.** Closed without saving, Plant 3D can refuse
@@ -33,9 +38,21 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   The assistant can move such a part to its line.
 - **A spec written on a 3D part changes the word, not the part.** Asked for as a property, CS300 on a CS150 valve goes into
   the project's data, while the valve in the model stays the CS150 one. Ask the assistant to substitute the part instead.
+- **Heights and directions.** The height you give is the middle of a beam, the top of a footing, the lower end of a
+  vertical vessel's shell and the centre line of a horizontal one. Nozzle angles on a vertical vessel start at +X and
+  run counter-clockwise; on a horizontal one 0 is the side and 90 the top. Say what your height and angle mean, and check
+  elevations after the assistant has placed something.
 - **Steel ladders.** The assistant can place a steel ladder too far from its platform, or too close. Tell it how far
   off the ladder should stand, and check it. A ladder on a vessel's own platform can have the railing closed across it.
   Check that a person can step off.
+- **Railings on steel platforms.** The assistant places a railing along the points it is given, and doesn't leave an
+  opening for a ladder or a stair by itself. Tell it where the openings go, and check that a person can step through.
+- **Changing a placed ladder or railing.** An edit to a placed ladder or railing, such as its rung spacing or width,
+  isn't always kept. It can be gone when the drawing is opened again, even though the assistant says it worked, because
+  Plant 3D's own Edit window doesn't always mark it as changed. Check it after you reopen the drawing, or place a new
+  one with the settings you want instead.
+- **Pipe supports.** The assistant can place a support that holds the pipe but stands on nothing. Check that every
+  support reaches steel, the ground or a vessel.
 - **Stair treads in an SDNF file.** Plant writes stair treads, and other plates that stand on their side, lower than they are
   in the drawing: a tread by half the stair's width. Compare them with the drawing before you pass the file on.
 - **A tag format with a fixed prefix may not tag pipe supports.** A format such as `PS-` followed by a number, written
@@ -44,24 +61,23 @@ What to know before you start is under [Limitations](../README.md#limitations) i
 
 ## Drawings and saving
 
-- **Moving P&ID equipment.** When the assistant moves a vessel or pump, the lines at its nozzles come along in the
-  drawing but lose their connection to it in the project: their From or To goes empty. Move it yourself with AutoCAD's
-  MOVE command, or have the assistant undo the move before you close the drawing. To find lines this already happened
-  to, look for an empty From or To at a tank or pump.
-- **Turning P&ID equipment.** Turning a vessel or pump removes the nozzles its lines use, in AutoCAD as well, and
-  leaves the lines where they were. The assistant doesn't say so. Have it undo the turn before you save.
+- **Turning P&ID equipment.** Plant removes the nozzles a vessel's or pump's lines use when it is turned, in AutoCAD
+  as well, and leaves the lines where they were. The assistant names them and asks before it turns one. Turn equipment
+  before you connect it.
 - **A drawing that never finishes opening.** AutoCAD can stop responding if the External References palette is open
   and Autodesk's Desktop Connector is installed. Close the palette first.
 - **Saves in a project shared in Autodesk's cloud.** A save right after another drawing's save can be refused. Ask for it
   again.
 - **Two people in one project on a network folder.** While you have the project open, the assistant can read a part as
-  it was before a colleague's last save. If it then changes something else on that part, their change goes back to the
-  old value, and nothing says so. Do not have the assistant change parts a colleague is working on.
+  it was before a colleague's last save. Ask it to change only parts nobody else is working on.
 - **Backing up a project others are working in.** A backup made while a colleague is saving can hold only half of that
   save. Make it when nobody else is saving in the project.
 - **Ortho views and locked layers.** A view made while the current layer is locked comes out empty, and deleting a view
   whose viewport is on a locked layer leaves the viewport on the sheet. The assistant says it worked both times. Unlock
   the layer first.
+- **Updating an ortho view while a model can't be opened.** The view is updated without that model's parts and the
+  labels on them are removed, and nothing says so. Close the drawing without saving, before you save anything else, to
+  keep them. Anything you hadn't saved in that drawing is lost.
 - **A plot that switches layouts leaves the drawing marked as changed.** `acad_plot` makes the layout it plots current and
   then puts yours back. AutoCAD counts that as a change, so closing the drawing asks to save. The plot itself changes
   nothing in it, and its answer says whether the drawing had unsaved changes before and has any after.
@@ -74,14 +90,18 @@ What to know before you start is under [Limitations](../README.md#limitations) i
 
 ## Undo
 
+- **Undo after you've worked in the same drawing.** An undo takes back the last change. If that was yours, the assistant
+  says so and saves nothing. If you had saved your work, the file still has it: close the drawing without saving, before
+  anything else in the project is saved, and open it again. Anything you hadn't saved is lost then. Don't ask for another
+  undo first: it takes back the assistant's change too and saves the drawing without your work.
 - **Undo and scripts.** A change that a script or an add-in makes outside a command gets no undo step of its own in AutoCAD:
   it goes into the step before it. If that step is an unsaved change by the assistant, one undo takes both back.
   `p3d_undo` with `verify` names what else went.
 - **Undo with two AI clients in one drawing.** An undo asked of one client can take back the other's last change. Let
   one client at a time write in a drawing.
 - **Making a short pipe a smaller size.** If a support or branch sits on a pipe that's too short for its new size,
-  Plant can remove it along with the pipe, and the assistant won't undo that. Save the drawing before you ask for the
-  change, so you can close it without saving.
+  Plant can remove it along with the pipe, and the assistant won't undo that. It says how to lay the pipe again. Or
+  save the drawing before you ask for the change, so you can close it without saving.
 - **Ctrl+Z after an undo by the assistant.** After the assistant has undone a change, your next Ctrl+Z may change nothing.
   Press it again.
 

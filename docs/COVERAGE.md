@@ -23,7 +23,7 @@ In a metric project the ladder, railing, stair and footing settings are set with
 | PLANTSTEELEXTEND | Covered | p3d_steel extend | Extend a member so its end meets a plane chosen as XY WCS, XY UCS, a named UCS, 3 points or 2 points. |
 | PLANTSTEELFOOTING | Covered | p3d_steel place_footing | Place a footing pad at an insert point using the Footing Settings size and material. |
 | PLANTSTEELGRID | Covered | p3d_steel place_grid | Create a structural grid from the Create Grid dialog: name, axis/row/platform values and labels, label font size, and its coordinate system. |
-| PLANTSTEELLADDER | Covered | p3d_steel place_ladder | Place a ladder from a start point, an end point straight above it and a point giving the side it stands out toward, built from the ladder settings. |
+| PLANTSTEELLADDER | Covered | p3d_steel place_ladder | Place a ladder from a start point, an end point straight above it and the point it stands at, which gives its side and its distance, built from the ladder settings. |
 | PLANTSTEELLENGTHEN | Covered | p3d_steel modify_member | Change a member's length by a delta or to a total. |
 | PLANTSTEELMEMBER | Covered | p3d_steel place_member, set_assembly_settings kind member | Place a beam, column or brace between two points with the Member Settings shape, material, rotation, flip, Y-axis alignment and horizontal/vertical reference. |
 | PLANTSTEELMITER | Covered | p3d_steel miter | Fit two members into a mitre joint where they meet, aligned-edge or bisector, with a gap. |
