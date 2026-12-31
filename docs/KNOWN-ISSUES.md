@@ -70,6 +70,14 @@ What to know before you start is under [Limitations](../README.md#limitations) i
 - **Turning P&ID equipment.** Plant removes the nozzles a vessel's or pump's lines use when it is turned, in AutoCAD
   as well, and leaves the lines where they were. The assistant names them and asks before it turns one. Turn equipment
   before you connect it.
+- **Moving a P&ID line into another line group.** The line goes into its new group, but its tag keeps the old line
+  number until something else on the line is changed. Moved there and back before the drawing is saved, it can end up in
+  both groups. Ask the assistant to take the line out of its group first and then add it to the new one. The last line of
+  a group can't be taken out: move it, then have any property of it changed. The detailed line list shows lines that were
+  left like that: the tag has another number than the group, or the line stands under two.
+- **Turning or deleting a P&ID reducer, or moving it off its line.** Where its two lines differ in size, Plant 3D asks
+  in a window which size to keep, and AutoCAD waits until you answer. One of the two lines then loses what was typed on
+  it, so have both read first. Turning a reducer changes nothing: it goes back to how it stood.
 - **A drawing that never finishes opening.** AutoCAD can stop responding if the External References palette is open
   and Autodesk's Desktop Connector is installed. Close the palette first.
 - **Saves in a project shared in Autodesk's cloud.** A save right after another drawing's save can be refused. Ask for it
