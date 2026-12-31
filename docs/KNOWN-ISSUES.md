@@ -57,6 +57,9 @@ What to know before you start is under [Limitations](../README.md#limitations) i
   puts back one that has already moved.
 - **Trimming a beam.** When you trim a beam or column to a plane without saying which end to remove, the wrong part can
   be cut away. Tell the assistant which end goes, the start or the end, and check the beam afterwards.
+- **Trimming or extending a beam a second time.** Once one end of a beam or column has been cut back past the middle of
+  the length it was drawn with, trimming or extending that end again can change the other end instead, and the assistant
+  still says it worked. Ask it to restore that end first and then to trim it once, and check the beam afterwards.
 - **Pipe supports.** The assistant can place a support that holds the pipe but stands on nothing. Check that every
   support reaches steel, the ground or a vessel.
 - **Stair treads in an SDNF file.** Plant writes stair treads, and other plates that stand on their side, lower than they are
