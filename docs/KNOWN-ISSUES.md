@@ -18,6 +18,11 @@ What to know before you start is under [Limitations](../README.md#limitations) i
 - **Isometrics of a line with a missing model.** If one of the line's 3D models is missing or can't be read, the
   isometric is made without that part of the line and its material, and nothing says so. Check that all the line's
   models open before you ask for the isometric.
+- **Reference dimensions to an object.** When the assistant adds a reference dimension to an isometric and measures it
+  to a beam, a plate or a piece of equipment, Plant 3D can take another point of it than its middle, such as the end of
+  a beam. The isometric then prints that distance, and nothing says so. Check these dimensions against the model, or
+  give the point to measure to as coordinates instead of naming the object; the dimension's message then has no tag or
+  line number.
 
 ## Modelling
 
