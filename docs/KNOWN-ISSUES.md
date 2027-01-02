@@ -86,6 +86,8 @@ What to know before you start is under [Limitations](../README.md#limitations) i
 - **Turning or deleting a P&ID reducer, or moving it off its line.** Where its two lines differ in size, Plant 3D asks
   in a window which size to keep, and AutoCAD waits until you answer. One of the two lines then loses what was typed on
   it, so have both read first. Turning a reducer changes nothing: it goes back to how it stood.
+- **Changing a label format, or syncing a P&ID's styles.** Now and then AutoCAD closes while the assistant does this,
+  and what isn't saved is lost. Save your drawings before you ask for it. The next version fixes it.
 - **A drawing that never finishes opening.** AutoCAD can stop responding if the External References palette is open
   and Autodesk's Desktop Connector is installed. Close the palette first.
 - **Saves in a project shared in Autodesk's cloud.** A save right after another drawing's save can be refused. Ask for it
